@@ -14,9 +14,6 @@ git fetch origin
 git switch -c feature/serial-reference origin/main
 ```
 
-The repository is currently awaiting its initial commit. For that first change,
-create the initial commit on `main` and push it before using the commands above.
-
 Keep related changes together. Include the motivation, affected backend, and
 validation in each pull request. Coordinate changes to shared model definitions,
 data layout, CLI conventions, and root build files before other branches depend
@@ -38,7 +35,8 @@ Agree on these interfaces before parallel implementation:
 
 Keep backend implementations in their own packages. Shared utility changes
 should be reviewed by someone working on another backend. Use `.clang-format`
-for future C++ and CUDA sources.
+for C++ and CUDA sources: four-space indentation, expanded short statements,
+and blank lines separating logical steps. YAML uses two-space indentation.
 
 ## GitHub settings
 
@@ -47,7 +45,9 @@ two contributors and configure `main` protection with pull requests, one review,
 and the `Validate scaffold` check required. These are suggested GitHub settings;
 they are not applied by files in this repository.
 
-The checked-in CI currently validates only the Bazel scaffold. Add correctness
-tests, CPU runtime checks, and MPI integration checks with the first relevant
-implementations. CUDA compilation and runtime checks will need an appropriate
-toolkit and, for runtime tests, a GPU runner.
+CI validates the build graph, checks C++ formatting, and runs the serial tests
+in debug and release. Make `Serial tests (debug)`, `Serial tests (release)`, and
+`Google C++ formatting` required checks when configuring main protection.
+Add parallel correctness and MPI integration checks with those implementations.
+CUDA compilation and runtime checks will need an appropriate toolkit and, for
+runtime tests, a GPU runner.

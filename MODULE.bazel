@@ -2,6 +2,7 @@ module(name = "longstaff_schwartz", version = "0.1.0")
 
 bazel_dep(name = "rules_cc", version = "0.2.14")
 bazel_dep(name = "rules_cuda", version = "0.3.0")
+bazel_dep(name = "googletest", version = "1.17.0", dev_dependency = True)
 
 cuda = use_extension("@rules_cuda//cuda:extensions.bzl", "toolchain")
 cuda.toolkit(name = "cuda")

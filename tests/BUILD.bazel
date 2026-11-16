@@ -1,0 +1,41 @@
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+cc_test(
+    name = "option_test",
+    size = "small",
+    srcs = ["option_test.cc"],
+    deps = ["//common:option", "@googletest//:gtest_main"],
+)
+
+cc_test(
+    name = "regression_test",
+    size = "small",
+    srcs = ["regression_test.cc"],
+    deps = [
+        "//implementations/serial:regression",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "serial_test",
+    size = "medium",
+    srcs = ["serial_test.cc"],
+    deps = [
+        "//common:option",
+        "//implementations/serial:longstaff_schwartz",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "cli_test",
+    size = "small",
+    srcs = ["cli_test.cc"],
+    data = ["//implementations/serial:serial"],
+    deps = [
+        "//common:option",
+        "//implementations/serial:cli",
+        "@googletest//:gtest_main",
+    ],
+)

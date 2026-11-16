@@ -1,5 +1,5 @@
 common --enable_bzlmod
-build --cxxopt=-std=c++17
+build --cxxopt=-std=c++23
 build --copt=-Wall
 build --copt=-Wextra
 build --copt=-Wpedantic
@@ -12,6 +12,11 @@ build:profile --config=release
 build:profile --copt=-g
 build:profile --copt=-fno-omit-frame-pointer
 build:profile --strip=never
+
+build:sanitize --config=debug
+build:sanitize --copt=-fsanitize=address,undefined
+build:sanitize --copt=-fno-omit-frame-pointer
+build:sanitize --linkopt=-fsanitize=address,undefined
 
 build:cuda --@rules_cuda//cuda:enable=true
 build:cuda --@rules_cuda//cuda:copts=-std=c++17

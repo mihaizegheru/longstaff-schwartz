@@ -1,2 +1,11 @@
 BasedOnStyle: Google
-Standard: c++17
+Standard: Latest
+IndentWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+ColumnLimit: 100
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+SeparateDefinitionBlocks: Always
+MaxEmptyLinesToKeep: 1

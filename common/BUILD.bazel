@@ -1,4 +1,12 @@
-# Shared model definitions and input/output utilities will live here.
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "option",
+    srcs = ["option.cc"],
+    hdrs = ["option.h"],
+    visibility = ["//visibility:public"],
+)
+
 filegroup(
     name = "sources",
     srcs = glob(["*.cc", "*.h"], allow_empty = True),

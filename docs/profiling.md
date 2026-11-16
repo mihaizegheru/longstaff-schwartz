@@ -1,11 +1,11 @@
 # Profiling plan
 
-This document sets conventions for future implementations. The commands below
-are planned usage, not runnable targets in the current scaffold.
+The serial target is implemented; see [its timing scopes and API](serial.md).
+Other backends remain planned targets.
 
 ## Independent executables
 
-| Backend | Planned Bazel executable target | Typical profiler |
+| Backend | Bazel executable target (serial available; others planned) | Typical profiler |
 | --- | --- | --- |
 | Serial | `//implementations/serial:serial` | Linux perf |
 | pthreads | `//implementations/pthreads:pthreads` | Linux perf |
@@ -36,15 +36,19 @@ local to their respective targets. Mark CUDA and MPI executable/library targets
 - Keep strong scaling (fixed total work) and weak scaling (fixed work per
   worker) results separate. Use optimized builds for performance comparisons.
 
-## Planned commands
+## Commands
 
-Once executable targets exist:
+Serial profiling is available now:
 
 ```sh
 bazel build --config=profile //implementations/serial:serial
 perf stat -r 5 bazel-bin/implementations/serial/serial
 perf record -g -o profiles/serial.data bazel-bin/implementations/serial/serial
+```
 
+Once CUDA and MPI executable targets exist:
+
+```sh
 bazel build --config=cuda-profile //implementations/cuda:cuda
 nsys profile -o profiles/cuda bazel-bin/implementations/cuda/cuda
 
@@ -53,8 +57,9 @@ mpirun -np 4 bazel-bin/implementations/mpi/mpi
 ```
 
 Build first, then profile the executable directly so compilation and Bazel
-startup are excluded. Future benchmark options and MPI launcher placement will
-be documented with the implementations. For multiple MPI nodes, ensure binaries
+startup are excluded. The serial CLI accepts `--iterations` and `--warmup`;
+see `--help` for model and simulation controls. MPI launcher placement will
+be documented with its implementation. For multiple MPI nodes, ensure binaries
 and compatible runtimes are available on each node.
 
 Raw output belongs in `results/` and `profiles/`, both ignored by Git. Commit

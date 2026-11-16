@@ -25,3 +25,28 @@ jobs:
         run: bazel build //...
       - name: Validate profiling configuration
         run: bazel build --config=profile //...
+
+  serial:
+    name: Serial tests (${{ matrix.config }})
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        config: [debug, release]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+          repository-cache: true
+      - name: Test C++23 serial implementation
+        run: bazel test --config=${{ matrix.config }} //tests/...
+
+  formatting:
+    name: Google C++ formatting
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install formatter
+        run: sudo apt-get update && sudo apt-get install -y clang-format-18
+      - name: Check C++ formatting
+        run: git ls-files -z '*.cc' '*.h' | xargs -0 -r clang-format-18 --dry-run --Werror

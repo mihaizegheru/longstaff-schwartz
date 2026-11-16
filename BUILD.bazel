@@ -1,6 +1,11 @@
 package(default_visibility = ["//visibility:public"])
 
-# Source inventory only. Executables will be added with implementations.
+alias(
+    name = "serial",
+    actual = "//implementations/serial:serial",
+)
+
+# Inventory includes source directories for backends still awaiting implementation.
 filegroup(
     name = "all_sources",
     srcs = [
