@@ -98,6 +98,18 @@ is deferred until that implementation is added.
 For machine-specific paths and GPU architectures, copy
 `.bazelrc.local.example` to `.bazelrc.local`. Do not commit local paths.
 
+## Editor setup
+
+For clangd, generate the compiler configuration after installing Bazel:
+
+```sh
+python3 scripts/refresh_compile_commands.py
+```
+
+Use clangd 21 with the current GCC 13 toolchain, then restart the language server.
+See [editor setup](docs/editor-setup.md) for VS Code settings and troubleshooting
+missing includes or C++23 types highlighted as errors.
+
 ## Collaboration
 
 Use short-lived feature branches and pull requests into `main`, for example

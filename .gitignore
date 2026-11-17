@@ -1,5 +1,6 @@
 /bazel-*
 /.bazelrc.local
+/compile_commands.json
 /results/*
 !/results/.gitkeep
 /profiles/*

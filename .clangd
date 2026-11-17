@@ -1,0 +1,4 @@
+CompileFlags:
+  CompilationDatabase: .
+  # GCC emits this flag; clangd's Clang parser does not support it.
+  Remove: [-fno-canonical-system-headers]
