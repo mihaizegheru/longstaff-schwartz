@@ -13,6 +13,12 @@ build:profile --copt=-g
 build:profile --copt=-fno-omit-frame-pointer
 build:profile --strip=never
 
+# gprof requires instrumentation during both compilation and linking.
+build:gprof --config=profile
+build:gprof --copt=-pg
+build:gprof --copt=-fno-inline
+build:gprof --linkopt=-pg
+
 build:sanitize --config=debug
 build:sanitize --copt=-fsanitize=address,undefined
 build:sanitize --copt=-fno-omit-frame-pointer
