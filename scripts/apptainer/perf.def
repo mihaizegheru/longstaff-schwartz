@@ -1,0 +1,29 @@
+Bootstrap: docker
+From: ubuntu:24.04
+
+%labels
+    Author longstaff-schwartz
+    Description Minimal Ubuntu 24.04 perf container for running static binaries on fep
+
+%environment
+    export LC_ALL=C.UTF-8
+    export LANG=C.UTF-8
+    export PATH=/usr/local/bin:$PATH
+
+%post
+    set -eux
+    export DEBIAN_FRONTEND=noninteractive
+
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        linux-tools-common \
+        linux-tools-generic
+    rm -rf /var/lib/apt/lists/*
+
+    # Bypass Ubuntu's uname -r wrapper so perf works on Rocky Linux 10.2 hosts.
+    REAL_PERF="$(find /usr/lib/linux-tools* -maxdepth 2 -type f -name perf | head -n 1)"
+    ln -sf "$REAL_PERF" /usr/local/bin/perf
+
+%test
+    perf --version
