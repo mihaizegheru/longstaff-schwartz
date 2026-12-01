@@ -5,6 +5,11 @@ alias(
     actual = "//implementations/serial:serial",
 )
 
+alias(
+    name = "pthreads",
+    actual = "//implementations/pthreads:pthreads",
+)
+
 # Inventory includes source directories for backends still awaiting implementation.
 filegroup(
     name = "all_sources",

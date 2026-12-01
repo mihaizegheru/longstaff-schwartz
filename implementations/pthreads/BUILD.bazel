@@ -1,5 +1,40 @@
-# Future executable: //implementations/pthreads:pthreads
-# Keep -pthread compile/link options local to this backend.
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+cc_library(
+    name = "cli",
+    srcs = ["cli.cc"],
+    hdrs = ["cli.h"],
+    copts = ["-pthread"],
+    deps = [":longstaff_schwartz", "//common:option"],
+    visibility = ["//tests:__pkg__"],
+)
+
+cc_library(
+    name = "regression",
+    srcs = ["regression.cc"],
+    hdrs = ["regression.h"],
+    copts = ["-pthread"],
+    linkopts = ["-pthread"],
+    visibility = ["//tests:__pkg__"],
+)
+
+cc_library(
+    name = "longstaff_schwartz",
+    srcs = ["longstaff_schwartz.cc"],
+    hdrs = ["longstaff_schwartz.h"],
+    copts = ["-pthread"],
+    deps = [":regression", "//common:option"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "pthreads",
+    srcs = ["main.cc"],
+    copts = ["-pthread"],
+    deps = [":cli", ":longstaff_schwartz", "//common:option"],
+    visibility = ["//visibility:public"],
+)
+
 filegroup(
     name = "sources",
     srcs = glob(["*.cc", "*.h"], allow_empty = True),

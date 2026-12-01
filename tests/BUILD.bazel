@@ -39,3 +39,38 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+cc_test(
+    name = "pthreads_regression_test",
+    size = "small",
+    srcs = ["pthreads_regression_test.cc"],
+    deps = [
+        "//implementations/pthreads:regression",
+        "//implementations/serial:regression",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "pthreads_test",
+    size = "medium",
+    srcs = ["pthreads_test.cc"],
+    deps = [
+        "//common:option",
+        "//implementations/pthreads:longstaff_schwartz",
+        "//implementations/serial:longstaff_schwartz",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "pthreads_cli_test",
+    size = "small",
+    srcs = ["pthreads_cli_test.cc"],
+    data = ["//implementations/pthreads:pthreads"],
+    deps = [
+        "//common:option",
+        "//implementations/pthreads:cli",
+        "@googletest//:gtest_main",
+    ],
+)
