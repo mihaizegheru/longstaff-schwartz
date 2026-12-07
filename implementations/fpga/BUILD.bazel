@@ -58,6 +58,7 @@ filegroup(
             "hls/*.tcl",
             "kr260/*",
             "vivado/*.tcl",
+            "vivado/*.xdc",
             "scripts/*.ps1",
             "scripts/kr260/*.sh",
             "scripts/kr260/lsm_cma/*",

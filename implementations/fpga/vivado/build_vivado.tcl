@@ -69,7 +69,21 @@ set_property -dict [list \
     CONFIG.PSU__SAXIGP2__DATA_WIDTH {128} \
     CONFIG.PSU__SAXIGP3__DATA_WIDTH {128} \
     CONFIG.PSU__SAXIGP4__DATA_WIDTH {128} \
+    CONFIG.PSU__TTC0__PERIPHERAL__ENABLE {1} \
+    CONFIG.PSU__TTC0__WAVEOUT__ENABLE {1} \
+    CONFIG.PSU__TTC0__WAVEOUT__IO {EMIO} \
 ] [get_bd_cells ps]
+
+# Route PS TTC0 channel 2 PWM out to KR260 carrier fan pin (A12) so Linux pwmfan works.
+create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 fan_slice
+set_property -dict [list \
+    CONFIG.DIN_WIDTH {3} \
+    CONFIG.DIN_FROM {2} \
+    CONFIG.DIN_TO {2} \
+] [get_bd_cells fan_slice]
+create_bd_port -dir O -from 0 -to 0 fan_en_b
+connect_bd_net [get_bd_pins ps/emio_ttc0_wave_o] [get_bd_pins fan_slice/Din]
+connect_bd_net [get_bd_pins fan_slice/Dout] [get_bd_ports fan_en_b]
 
 # Instantiate FitQuadraticKernel HLS IP (short cell name 'fq' keeps generated IP paths short).
 create_bd_cell -type ip -vlnv xilinx.com:hls:FitQuadraticKernel:1.0 fq
@@ -136,6 +150,7 @@ generate_target all $bd_file
 make_wrapper -files $bd_file -top
 set wrapper_file [file join $proj_dir "v.gen" "sources_1" "bd" "bd" "hdl" "bd_wrapper.v"]
 add_files -norecurse $wrapper_file
+add_files -fileset constrs_1 -norecurse [file join $script_dir "kr260_fan.xdc"]
 set_property top bd_wrapper [current_fileset]
 update_compile_order -fileset sources_1
 
