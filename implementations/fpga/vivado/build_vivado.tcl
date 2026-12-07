@@ -9,8 +9,17 @@ set script_dir [file dirname [file normalize [info script]]]
 set fpga_dir [file normalize [file join $script_dir ".."]]
 set ip_repo [file normalize [file join $fpga_dir "hls" "build" "p" "s" "impl" "ip"]]
 set build_dir [file normalize [file join $script_dir "build"]]
-set proj_dir [file join $build_dir "v"]
 set export_dir [file join $build_dir "export"]
+
+# Use a short scratch path on Windows to stay well under Vivado's 260-char IP path limit.
+if {$::tcl_platform(platform) eq "windows"} {
+    set proj_dir "C:/tmp_lsm_v"
+} else {
+    set proj_dir [file join $build_dir "v"]
+}
+if {[info exists ::env(LSM_VIVADO_PROJ_DIR)] && $::env(LSM_VIVADO_PROJ_DIR) ne ""} {
+    set proj_dir $::env(LSM_VIVADO_PROJ_DIR)
+}
 
 if {![file isdirectory $ip_repo]} {
     error "HLS IP directory not found at $ip_repo. Run run_hls.ps1 -Mode vivado_ip first."
@@ -26,20 +35,22 @@ if {[info exists ::env(NUMBER_OF_PROCESSORS)] && $::env(NUMBER_OF_PROCESSORS) ne
     set jobs $::env(NUMBER_OF_PROCESSORS)
 }
 
+file delete -force $proj_dir
+file mkdir $proj_dir
 file mkdir $build_dir
 file mkdir $export_dir
 
-create_project -force lsm_kr260 $proj_dir -part $part
+create_project -force v $proj_dir -part $part
 
 set_property ip_repo_paths [list $ip_repo] [current_project]
 update_ip_catalog -rebuild
 
-create_bd_design "lsm_bd"
+create_bd_design "bd"
 
-# Instantiate Zynq UltraScale+ MPSoC (PS) with 200 MHz pl_clk0, control master, and 3 HP DDR slaves.
-create_bd_cell -type ip -vlnv xilinx.com:ip:zynq_ultra_ps_e zynq_ultra_ps_e_0
+# Instantiate Zynq UltraScale+ MPSoC (PS) with 200 MHz target pl_clk0, control master, and 3 HP DDR slaves.
+create_bd_cell -type ip -vlnv xilinx.com:ip:zynq_ultra_ps_e ps
 apply_bd_automation -rule xilinx.com:bd_rule:zynq_ultra_ps_e \
-    -config {apply_board_preset "0"} [get_bd_cells zynq_ultra_ps_e_0]
+    -config {apply_board_preset "0"} [get_bd_cells ps]
 
 set_property -dict [list \
     CONFIG.PSU__CRL_APB__PL0_REF_CTRL__FREQMHZ {200} \
@@ -52,60 +63,60 @@ set_property -dict [list \
     CONFIG.PSU__SAXIGP2__DATA_WIDTH {64} \
     CONFIG.PSU__SAXIGP3__DATA_WIDTH {64} \
     CONFIG.PSU__SAXIGP4__DATA_WIDTH {64} \
-] [get_bd_cells zynq_ultra_ps_e_0]
+] [get_bd_cells ps]
 
-# Instantiate FitQuadraticKernel HLS IP.
-create_bd_cell -type ip -vlnv xilinx.com:hls:FitQuadraticKernel:1.0 fit_quadratic_0
+# Instantiate FitQuadraticKernel HLS IP (short cell name 'fq' keeps generated IP paths short).
+create_bd_cell -type ip -vlnv xilinx.com:hls:FitQuadraticKernel:1.0 fq
 
 # Wire AXI4-Lite control interface (PS -> FitQuadraticKernel).
 apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {Auto} \
     Clk_slave {Auto} \
     Clk_xbar {Auto} \
-    Master {/zynq_ultra_ps_e_0/M_AXI_HPM0_FPD} \
-    Slave {/fit_quadratic_0/s_axi_control} \
+    Master {/ps/M_AXI_HPM0_FPD} \
+    Slave {/fq/s_axi_control} \
     ddr_seg {Auto} \
     intc_ip {New AXI SmartConnect} \
     master_apm {0} \
-} [get_bd_intf_pins fit_quadratic_0/s_axi_control]
+} [get_bd_intf_pins fq/s_axi_control]
 
 # Wire 3 separate AXI4-Master DMA ports to ZynqMP HP0, HP1, HP2 (shared 4 GB LPDDR4).
 apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {Auto} \
     Clk_slave {Auto} \
     Clk_xbar {Auto} \
-    Master {/fit_quadratic_0/m_axi_gmem_x} \
-    Slave {/zynq_ultra_ps_e_0/S_AXI_HP0_FPD} \
+    Master {/fq/m_axi_gmem_x} \
+    Slave {/ps/S_AXI_HP0_FPD} \
     ddr_seg {Auto} \
     intc_ip {New AXI SmartConnect} \
     master_apm {0} \
-} [get_bd_intf_pins zynq_ultra_ps_e_0/S_AXI_HP0_FPD]
+} [get_bd_intf_pins ps/S_AXI_HP0_FPD]
 
 apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {Auto} \
     Clk_slave {Auto} \
     Clk_xbar {Auto} \
-    Master {/fit_quadratic_0/m_axi_gmem_y} \
-    Slave {/zynq_ultra_ps_e_0/S_AXI_HP1_FPD} \
+    Master {/fq/m_axi_gmem_y} \
+    Slave {/ps/S_AXI_HP1_FPD} \
     ddr_seg {Auto} \
     intc_ip {New AXI SmartConnect} \
     master_apm {0} \
-} [get_bd_intf_pins zynq_ultra_ps_e_0/S_AXI_HP1_FPD]
+} [get_bd_intf_pins ps/S_AXI_HP1_FPD]
 
 apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {Auto} \
     Clk_slave {Auto} \
     Clk_xbar {Auto} \
-    Master {/fit_quadratic_0/m_axi_gmem_out} \
-    Slave {/zynq_ultra_ps_e_0/S_AXI_HP2_FPD} \
+    Master {/fq/m_axi_gmem_out} \
+    Slave {/ps/S_AXI_HP2_FPD} \
     ddr_seg {Auto} \
     intc_ip {New AXI SmartConnect} \
     master_apm {0} \
-} [get_bd_intf_pins zynq_ultra_ps_e_0/S_AXI_HP2_FPD]
+} [get_bd_intf_pins ps/S_AXI_HP2_FPD]
 
 # Pin s_axi_control base address to 0xA0000000 for deterministic host MMIO.
 assign_bd_address
-set ctrl_seg [get_bd_addr_segs -of_objects [get_bd_addr_spaces zynq_ultra_ps_e_0/Data] -filter {NAME =~ *fit_quadratic_0*}]
+set ctrl_seg [get_bd_addr_segs -of_objects [get_bd_addr_spaces ps/Data] -filter {NAME =~ *fq*}]
 if {$ctrl_seg ne ""} {
     set_property offset 0xA0000000 $ctrl_seg
     set_property range 64K $ctrl_seg
@@ -114,12 +125,12 @@ if {$ctrl_seg ne ""} {
 validate_bd_design
 save_bd_design
 
-set bd_file [get_files lsm_bd.bd]
+set bd_file [get_files bd.bd]
 generate_target all $bd_file
 make_wrapper -files $bd_file -top
-set wrapper_file [file join $proj_dir "lsm_kr260.gen" "sources_1" "bd" "lsm_bd" "hdl" "lsm_bd_wrapper.v"]
+set wrapper_file [file join $proj_dir "v.gen" "sources_1" "bd" "bd" "hdl" "bd_wrapper.v"]
 add_files -norecurse $wrapper_file
-set_property top lsm_bd_wrapper [current_fileset]
+set_property top bd_wrapper [current_fileset]
 update_compile_order -fileset sources_1
 
 # Run Synthesis, Implementation, and Bitstream Generation (.bit + .bin).
@@ -136,8 +147,8 @@ if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
     error "Vivado implementation / write_bitstream failed."
 }
 
-set bit_src [file join $proj_dir "lsm_kr260.runs" "impl_1" "lsm_bd_wrapper.bit"]
-set bin_src [file join $proj_dir "lsm_kr260.runs" "impl_1" "lsm_bd_wrapper.bin"]
+set bit_src [file join $proj_dir "v.runs" "impl_1" "bd_wrapper.bit"]
+set bin_src [file join $proj_dir "v.runs" "impl_1" "bd_wrapper.bin"]
 file copy -force $bit_src [file join $export_dir "lsm-fpga.bit"]
 file copy -force $bin_src [file join $export_dir "lsm-fpga.bin"]
 
