@@ -38,8 +38,7 @@ TEST(FpgaKernelTest, MatchesSerialFitQuadraticAcrossEdgeCases) {
         std::vector<Real> y_hw(tc.y.begin(), tc.y.end());
         QuadraticModelData hw = {};
 
-        FitQuadraticKernel(x_hw.data(), y_hw.data(), &hw,
-                           static_cast<std::uint32_t>(x_hw.size()));
+        FitQuadraticKernel(x_hw.data(), y_hw.data(), &hw, static_cast<std::uint32_t>(x_hw.size()));
 
         ASSERT_EQ(hw.valid, 1);
         EXPECT_EQ(hw.degree, tc.expected_degree);

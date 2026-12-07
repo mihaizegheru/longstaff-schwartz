@@ -326,8 +326,8 @@ std::expected<PricingResult, std::string> PriceAmericanOption(const OptionParame
 
     auto policy = [&]() -> std::expected<ExercisePolicy, std::string> {
         const auto t_sim0 = Clock::now();
-        auto paths =
-            SimulatePaths(option, sim_config.training_paths, sim_config.time_steps, sim_config.seed);
+        auto paths = SimulatePaths(option, sim_config.training_paths, sim_config.time_steps,
+                                   sim_config.seed);
         const auto t_sim1 = Clock::now();
         timings.simulate_train_ms = ElapsedMs(t_sim0, t_sim1);
 

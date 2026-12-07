@@ -47,7 +47,7 @@ static SampleRange FindRange(const Real* stock_prices, std::uint32_t sample_coun
 #pragma HLS ARRAY_PARTITION variable = max_part complete
 #pragma HLS ARRAY_PARTITION variable = has_part complete
 
-    INIT_RANGE_PART:
+INIT_RANGE_PART:
     for (std::uint32_t k = 0; k < kRangePartitions; ++k) {
 #pragma HLS UNROLL
         min_part[k] = 0.0;
@@ -55,7 +55,7 @@ static SampleRange FindRange(const Real* stock_prices, std::uint32_t sample_coun
         has_part[k] = false;
     }
 
-    PASS1_RANGE_LOOP:
+PASS1_RANGE_LOOP:
     for (std::uint32_t i = 0; i < sample_count; ++i) {
 #pragma HLS PIPELINE II = 1
 #pragma HLS LOOP_TRIPCOUNT min = 1 max = 1000000 avg = 4096
@@ -76,7 +76,7 @@ static SampleRange FindRange(const Real* stock_prices, std::uint32_t sample_coun
     double global_min = 0.0;
     double global_max = 0.0;
 
-    REDUCE_RANGE_PART:
+REDUCE_RANGE_PART:
     for (std::uint32_t k = 0; k < kRangePartitions; ++k) {
 #pragma HLS PIPELINE off
         if (has_part[k]) {
@@ -124,7 +124,7 @@ static NormalEquations AccumulateNormalEquations(const Real* stock_prices, const
 #pragma HLS ARRAY_PARTITION variable = p_sy1 complete
 #pragma HLS ARRAY_PARTITION variable = p_sy2 complete
 
-    INIT_ACCUM_PART:
+INIT_ACCUM_PART:
     for (std::uint32_t k = 0; k < kPartialSums; ++k) {
 #pragma HLS UNROLL
         p_s1[k] = static_cast<Accum>(0.0);
@@ -136,7 +136,7 @@ static NormalEquations AccumulateNormalEquations(const Real* stock_prices, const
         p_sy2[k] = static_cast<Accum>(0.0);
     }
 
-    PASS2_ACCUM_LOOP:
+PASS2_ACCUM_LOOP:
     for (std::uint32_t i = 0; i < sample_count; ++i) {
 #pragma HLS PIPELINE II = 1
 #pragma HLS LOOP_TRIPCOUNT min = 1 max = 1000000 avg = 4096
@@ -171,7 +171,7 @@ static NormalEquations AccumulateNormalEquations(const Real* stock_prices, const
     Accum sum_sy1 = static_cast<Accum>(0.0);
     Accum sum_sy2 = static_cast<Accum>(0.0);
 
-    REDUCE_ACCUM_PART:
+REDUCE_ACCUM_PART:
     for (std::uint32_t k = 0; k < kPartialSums; ++k) {
 #pragma HLS PIPELINE off
         sum_s1 += p_s1[k];
@@ -255,12 +255,12 @@ extern "C" {
 
 void FitQuadraticKernel(const lsm::fpga::Real* stock_prices, const lsm::fpga::Real* targets,
                         lsm::fpga::QuadraticModelData* model_out, std::uint32_t sample_count) {
-#pragma HLS INTERFACE m_axi port = stock_prices offset = slave bundle = gmem_x \
-    depth = lsm::fpga::kCosimSamplesDepth max_read_burst_length = 64 num_read_outstanding = 16
-#pragma HLS INTERFACE m_axi port = targets offset = slave bundle = gmem_y \
-    depth = lsm::fpga::kCosimSamplesDepth max_read_burst_length = 64 num_read_outstanding = 16
-#pragma HLS INTERFACE m_axi port = model_out offset = slave bundle = gmem_out \
-    depth = lsm::fpga::kCosimModelDepth
+#pragma HLS INTERFACE m_axi port = stock_prices offset = slave bundle = gmem_x depth = \
+    lsm::fpga::kCosimSamplesDepth max_read_burst_length = 64 num_read_outstanding = 16
+#pragma HLS INTERFACE m_axi port = targets offset = slave bundle = gmem_y depth = \
+    lsm::fpga::kCosimSamplesDepth max_read_burst_length = 64 num_read_outstanding = 16
+#pragma HLS INTERFACE m_axi port = model_out offset = slave bundle = gmem_out depth = \
+    lsm::fpga::kCosimModelDepth
 #pragma HLS INTERFACE s_axilite port = stock_prices bundle = control
 #pragma HLS INTERFACE s_axilite port = targets bundle = control
 #pragma HLS INTERFACE s_axilite port = model_out bundle = control
@@ -281,9 +281,9 @@ void FitQuadraticKernel(const lsm::fpga::Real* stock_prices, const lsm::fpga::Re
     }
 
     const SampleRange range = FindRange(stock_prices, sample_count);
-    const NormalEquations eq = AccumulateNormalEquations(
-        stock_prices, targets, sample_count, static_cast<Accum>(range.center),
-        static_cast<Accum>(range.inv_scale));
+    const NormalEquations eq = AccumulateNormalEquations(stock_prices, targets, sample_count,
+                                                         static_cast<Accum>(range.center),
+                                                         static_cast<Accum>(range.inv_scale));
     model_out[0] = SolveLdlt(sample_count, eq, range.center, range.scale);
 }
 

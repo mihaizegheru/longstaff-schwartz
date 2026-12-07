@@ -277,13 +277,11 @@ int main(int argc, char* argv[]) {
     const auto& option = options->option;
     const auto& simulation = options->simulation;
 
-    const char* mode_str = options->host.emulate_on_cpu
-                               ? "cpu_emulation"
-                               : (options->host.use_mmio ? "mmio" : "xrt");
+    const char* mode_str =
+        options->host.emulate_on_cpu ? "cpu_emulation" : (options->host.use_mmio ? "mmio" : "xrt");
 
     std::cout << std::setprecision(17) << "{\"backend\":\"fpga\",\"mode\":\"" << mode_str
-              << "\",\"option\":\""
-              << (option.type == lsm::OptionType::kPut ? "put" : "call")
+              << "\",\"option\":\"" << (option.type == lsm::OptionType::kPut ? "put" : "call")
               << "\",\"spot\":" << option.spot << ",\"strike\":" << option.strike
               << ",\"rate\":" << option.interest_rate << ",\"dividend\":" << option.dividend_yield
               << ",\"volatility\":" << option.volatility << ",\"maturity\":" << option.maturity
@@ -295,8 +293,8 @@ int main(int argc, char* argv[]) {
               << ",\"european_price\":" << estimate.european_price
               << ",\"early_exercise_fraction\":" << estimate.early_exercise_fraction
               << ",\"iterations\":" << options->iterations << ",\"warmup\":" << options->warmup
-              << ",\"min_ms\":" << *std::ranges::min_element(samples) << ",\"mean_ms\":"
-              << std::accumulate(samples.begin(), samples.end(), 0.0) * inv_n
+              << ",\"min_ms\":" << *std::ranges::min_element(samples)
+              << ",\"mean_ms\":" << std::accumulate(samples.begin(), samples.end(), 0.0) * inv_n
               << ",\"simulate_train_ms\":" << mean_timings.simulate_train_ms * inv_n
               << ",\"train_ms\":" << mean_timings.train_ms * inv_n
               << ",\"sync_to_device_ms\":" << mean_timings.sync_to_device_ms * inv_n

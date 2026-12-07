@@ -145,8 +145,8 @@ int main() {
     const double tol = 1e-9;
 
     // 1. Exact quadratic.
-    all_ok &= CheckCase("ExactQuadratic", {0.0, 1.0, 2.0, 3.0, 4.0},
-                        {2.0, 4.0, 12.0, 26.0, 46.0}, tol);
+    all_ok &=
+        CheckCase("ExactQuadratic", {0.0, 1.0, 2.0, 3.0, 4.0}, {2.0, 4.0, 12.0, 26.0, 46.0}, tol);
 
     // 2. Large shifted stock prices (conditioning test).
     all_ok &= CheckCase("LargeShiftedSpots", {1e12, 1e12 + 1.0, 1e12 + 2.0, 1e12 + 3.0},
