@@ -1,9 +1,12 @@
 #include "implementations/fpga/xrt_regression.h"
 
 #include <algorithm>
+#include <atomic>
+#include <cerrno>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 #include <memory>
 #include <string>
@@ -20,6 +23,14 @@
 #include "xrt/xrt_kernel.h"
 #endif
 
+#ifdef __linux__
+#include <fcntl.h>
+#include <linux/ioctl.h>
+#include <sys/ioctl.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#endif
+
 namespace lsm::fpga {
 namespace {
 
@@ -29,15 +40,152 @@ double ElapsedMs(Clock::time_point start, Clock::time_point end) {
     return std::chrono::duration<double, std::milli>(end - start).count();
 }
 
+#ifdef __linux__
+constexpr std::uint32_t kCtrlApCtrl = 0x00;
+constexpr std::uint32_t kCtrlStockPricesLo = 0x10;
+constexpr std::uint32_t kCtrlStockPricesHi = 0x14;
+constexpr std::uint32_t kCtrlTargetsLo = 0x1c;
+constexpr std::uint32_t kCtrlTargetsHi = 0x20;
+constexpr std::uint32_t kCtrlModelOutLo = 0x28;
+constexpr std::uint32_t kCtrlModelOutHi = 0x2c;
+constexpr std::uint32_t kCtrlSampleCount = 0x34;
+
+constexpr std::uint32_t kApStart = 0x1u;
+constexpr std::uint32_t kApDone = 0x2u;
+
+struct LsmCmaAllocInfo {
+    std::uint64_t size;
+    std::uint64_t phys_addr;
+};
+
+#define LSM_CMA_MAGIC 'L'
+#define LSM_CMA_ALLOC _IOWR(LSM_CMA_MAGIC, 1, LsmCmaAllocInfo)
+
+struct CmaBuffer {
+    int fd = -1;
+    std::size_t size = 0;
+    std::uint64_t phys_addr = 0;
+    void* virt = nullptr;
+
+    CmaBuffer() = default;
+    CmaBuffer(const CmaBuffer&) = delete;
+    CmaBuffer& operator=(const CmaBuffer&) = delete;
+
+    CmaBuffer(CmaBuffer&& other) noexcept
+        : fd(other.fd), size(other.size), phys_addr(other.phys_addr), virt(other.virt) {
+        other.fd = -1;
+        other.size = 0;
+        other.phys_addr = 0;
+        other.virt = nullptr;
+    }
+
+    ~CmaBuffer() {
+        if (virt != nullptr && virt != MAP_FAILED) {
+            munmap(virt, size);
+        }
+        if (fd >= 0) {
+            close(fd);
+        }
+    }
+};
+
+std::expected<CmaBuffer, std::string> AllocateCmaBuffer(std::size_t bytes) {
+    CmaBuffer buf;
+    buf.fd = open("/dev/lsm_cma", O_RDWR);
+
+    if (buf.fd < 0) {
+        return std::unexpected("failed to open /dev/lsm_cma (" + std::string(std::strerror(errno)) +
+                               "); load lsm_cma.ko via build_host.sh");
+    }
+
+    LsmCmaAllocInfo info{.size = bytes, .phys_addr = 0};
+
+    if (ioctl(buf.fd, LSM_CMA_ALLOC, &info) < 0) {
+        return std::unexpected("LSM_CMA_ALLOC ioctl failed: " + std::string(std::strerror(errno)));
+    }
+
+    void* mapped = mmap(nullptr, info.size, PROT_READ | PROT_WRITE, MAP_SHARED, buf.fd, 0);
+
+    if (mapped == MAP_FAILED) {
+        return std::unexpected("mmap /dev/lsm_cma failed: " + std::string(std::strerror(errno)));
+    }
+
+    buf.size = info.size;
+    buf.phys_addr = info.phys_addr;
+    buf.virt = mapped;
+    return buf;
+}
+
+struct MmioMap {
+    int fd = -1;
+    std::size_t size = 0x10000;
+    volatile std::uint32_t* regs = nullptr;
+
+    MmioMap() = default;
+    MmioMap(const MmioMap&) = delete;
+    MmioMap& operator=(const MmioMap&) = delete;
+
+    MmioMap(MmioMap&& other) noexcept : fd(other.fd), size(other.size), regs(other.regs) {
+        other.fd = -1;
+        other.regs = nullptr;
+    }
+
+    ~MmioMap() {
+        if (regs != nullptr) {
+            munmap(const_cast<std::uint32_t*>(regs), size);
+        }
+        if (fd >= 0) {
+            close(fd);
+        }
+    }
+};
+
+std::expected<MmioMap, std::string> OpenMmio(std::uint64_t base_addr) {
+    MmioMap map;
+    map.fd = open("/dev/mem", O_RDWR | O_SYNC);
+
+    if (map.fd < 0) {
+        return std::unexpected("failed to open /dev/mem (" + std::string(std::strerror(errno)) +
+                               "); run with sudo for --mmio");
+    }
+
+    void* mapped = mmap(nullptr, map.size, PROT_READ | PROT_WRITE, MAP_SHARED, map.fd,
+                        static_cast<off_t>(base_addr));
+
+    if (mapped == MAP_FAILED) {
+        return std::unexpected("mmap /dev/mem failed: " + std::string(std::strerror(errno)));
+    }
+
+    map.regs = static_cast<volatile std::uint32_t*>(mapped);
+    return map;
+}
+
+inline void WriteReg(volatile std::uint32_t* base, std::uint32_t byte_offset, std::uint32_t val) {
+    base[byte_offset / 4] = val;
+}
+
+inline std::uint32_t ReadReg(volatile std::uint32_t* base, std::uint32_t byte_offset) {
+    return base[byte_offset / 4];
+}
+#endif
+
 }  // namespace
 
 struct FpgaQuadraticFitter::Impl {
     bool emulate_on_cpu = false;
+    bool use_mmio = false;
     std::size_t max_samples = 0;
 
     // CPU emulation scratch buffers.
     std::vector<Real> x_cpu;
     std::vector<Real> y_cpu;
+
+#ifdef __linux__
+    MmioMap mmio;
+    CmaBuffer x_cma;
+    CmaBuffer y_cma;
+    CmaBuffer out_cma;
+#endif
 
 #ifdef LSM_FPGA_ENABLE_XRT
     xrt::device device;
@@ -65,6 +213,7 @@ std::expected<FpgaQuadraticFitter, std::string> FpgaQuadraticFitter::Create(
 
     auto impl = std::make_unique<Impl>();
     impl->emulate_on_cpu = config.emulate_on_cpu;
+    impl->use_mmio = config.use_mmio;
     impl->max_samples = max_samples;
 
     if (config.emulate_on_cpu) {
@@ -73,9 +222,61 @@ std::expected<FpgaQuadraticFitter, std::string> FpgaQuadraticFitter::Create(
         return FpgaQuadraticFitter(std::move(impl));
     }
 
+    if (config.use_mmio) {
+#ifdef __linux__
+        auto mmio = OpenMmio(config.mmio_base_addr);
+
+        if (!mmio) {
+            return std::unexpected(mmio.error());
+        }
+
+        const std::size_t vec_bytes = max_samples * sizeof(Real);
+        auto x_cma = AllocateCmaBuffer(vec_bytes);
+
+        if (!x_cma) {
+            return std::unexpected(x_cma.error());
+        }
+
+        auto y_cma = AllocateCmaBuffer(vec_bytes);
+
+        if (!y_cma) {
+            return std::unexpected(y_cma.error());
+        }
+
+        auto out_cma = AllocateCmaBuffer(4096);
+
+        if (!out_cma) {
+            return std::unexpected(out_cma.error());
+        }
+
+        impl->mmio = std::move(*mmio);
+        impl->x_cma = std::move(*x_cma);
+        impl->y_cma = std::move(*y_cma);
+        impl->out_cma = std::move(*out_cma);
+
+        WriteReg(impl->mmio.regs, kCtrlStockPricesLo,
+                 static_cast<std::uint32_t>(impl->x_cma.phys_addr & 0xffffffffULL));
+        WriteReg(impl->mmio.regs, kCtrlStockPricesHi,
+                 static_cast<std::uint32_t>(impl->x_cma.phys_addr >> 32));
+        WriteReg(impl->mmio.regs, kCtrlTargetsLo,
+                 static_cast<std::uint32_t>(impl->y_cma.phys_addr & 0xffffffffULL));
+        WriteReg(impl->mmio.regs, kCtrlTargetsHi,
+                 static_cast<std::uint32_t>(impl->y_cma.phys_addr >> 32));
+        WriteReg(impl->mmio.regs, kCtrlModelOutLo,
+                 static_cast<std::uint32_t>(impl->out_cma.phys_addr & 0xffffffffULL));
+        WriteReg(impl->mmio.regs, kCtrlModelOutHi,
+                 static_cast<std::uint32_t>(impl->out_cma.phys_addr >> 32));
+
+        return FpgaQuadraticFitter(std::move(impl));
+#else
+        return std::unexpected("--mmio is only supported on Linux (KR260)");
+#endif
+    }
+
 #ifdef LSM_FPGA_ENABLE_XRT
     if (config.xclbin_path.empty()) {
-        return std::unexpected("XRT execution requires --xclbin <path> (or pass --emulate)");
+        return std::unexpected(
+            "XRT execution requires --xclbin <path> (or pass --mmio / --emulate)");
     }
 
     try {
@@ -97,8 +298,7 @@ std::expected<FpgaQuadraticFitter, std::string> FpgaQuadraticFitter::Create(
     }
 #else
     return std::unexpected(
-        "binary was built without XRT support; recompile with -DLSM_FPGA_ENABLE_XRT or pass "
-        "--emulate");
+        "binary was built without XRT support; pass --mmio, --emulate, or recompile with XRT");
 #endif
 }
 
@@ -126,6 +326,36 @@ std::expected<QuadraticModelData, std::string> FpgaQuadraticFitter::Fit(
         FitQuadraticKernel(impl_->x_cpu.data(), impl_->y_cpu.data(), &model, count_u32);
         const auto t1 = Clock::now();
         timings_.kernel_ms += ElapsedMs(t0, t1);
+    } else if (impl_->use_mmio) {
+#ifdef __linux__
+        const auto t0 = Clock::now();
+        auto* x_dst = static_cast<Real*>(impl_->x_cma.virt);
+        auto* y_dst = static_cast<Real*>(impl_->y_cma.virt);
+
+        for (std::size_t i = 0; i < count; ++i) {
+            x_dst[i] = static_cast<Real>(stock_prices[i]);
+            y_dst[i] = static_cast<Real>(targets[i]);
+        }
+
+        std::atomic_thread_fence(std::memory_order_seq_cst);
+        const auto t1 = Clock::now();
+        timings_.sync_to_device_ms += ElapsedMs(t0, t1);
+
+        WriteReg(impl_->mmio.regs, kCtrlSampleCount, count_u32);
+        WriteReg(impl_->mmio.regs, kCtrlApCtrl, kApStart);
+
+        while ((ReadReg(impl_->mmio.regs, kCtrlApCtrl) & kApDone) == 0u) {
+        }
+
+        const auto t2 = Clock::now();
+        timings_.kernel_ms += ElapsedMs(t1, t2);
+
+        std::atomic_thread_fence(std::memory_order_seq_cst);
+        const auto* out_src = static_cast<const QuadraticModelData*>(impl_->out_cma.virt);
+        model = out_src[0];
+        const auto t3 = Clock::now();
+        timings_.sync_from_device_ms += ElapsedMs(t2, t3);
+#endif
     } else {
 #ifdef LSM_FPGA_ENABLE_XRT
         try {

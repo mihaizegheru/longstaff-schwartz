@@ -27,7 +27,8 @@ struct CommandLineOptions {
 };
 
 constexpr std::string_view kUsage =
-    "Usage: fpga [--xclbin PATH] [--kernel NAME] [--device N] [--emulate]\n"
+    "Usage: fpga [--xclbin PATH | --mmio [--mmio-addr HEX] | --emulate]\n"
+    "            [--kernel NAME] [--device N]\n"
     "            [--option put|call] [--spot X] [--strike X]\n"
     "            [--rate X] [--dividend X] [--volatility X] [--maturity X]\n"
     "            [--training-paths N] [--pricing-paths N] [--steps N]\n"
@@ -35,7 +36,7 @@ constexpr std::string_view kUsage =
     "Defaults: put, spot=36, strike=40, rate=0.06, dividend=0,\n"
     "          volatility=0.2, maturity=1, training/pricing paths=50000,\n"
     "          steps=50, seed=42, iterations=1, warmup=0,\n"
-    "          kernel=FitQuadraticKernel, device=0.\n";
+    "          kernel=FitQuadraticKernel, device=0, mmio-addr=0xA0000000.\n";
 
 template <typename T>
 std::expected<T, std::string> ParseUnsigned(std::string_view flag, std::string_view text) {
@@ -78,6 +79,11 @@ std::expected<CommandLineOptions, std::string> ParseCommandLine(
             continue;
         }
 
+        if (flag == "--mmio") {
+            parsed.host.use_mmio = true;
+            continue;
+        }
+
         if (i + 1 >= args.size()) {
             return std::unexpected("missing value for " + std::string(flag));
         }
@@ -86,6 +92,16 @@ std::expected<CommandLineOptions, std::string> ParseCommandLine(
 
         if (flag == "--xclbin") {
             parsed.host.xclbin_path = std::string(val);
+        } else if (flag == "--mmio-addr") {
+            std::string copy(val);
+            char* end = nullptr;
+            const unsigned long long addr = std::strtoull(copy.c_str(), &end, 0);
+
+            if (end != copy.c_str() + copy.size()) {
+                return std::unexpected("invalid hex/integer address for --mmio-addr");
+            }
+
+            parsed.host.mmio_base_addr = static_cast<std::uint64_t>(addr);
         } else if (flag == "--kernel") {
             parsed.host.kernel_name = std::string(val);
         } else if (flag == "--device") {
@@ -261,8 +277,12 @@ int main(int argc, char* argv[]) {
     const auto& option = options->option;
     const auto& simulation = options->simulation;
 
-    std::cout << std::setprecision(17) << "{\"backend\":\"fpga\",\"mode\":\""
-              << (options->host.emulate_on_cpu ? "cpu_emulation" : "xrt") << "\",\"option\":\""
+    const char* mode_str = options->host.emulate_on_cpu
+                               ? "cpu_emulation"
+                               : (options->host.use_mmio ? "mmio" : "xrt");
+
+    std::cout << std::setprecision(17) << "{\"backend\":\"fpga\",\"mode\":\"" << mode_str
+              << "\",\"option\":\""
               << (option.type == lsm::OptionType::kPut ? "put" : "call")
               << "\",\"spot\":" << option.spot << ",\"strike\":" << option.strike
               << ",\"rate\":" << option.interest_rate << ",\"dividend\":" << option.dividend_yield

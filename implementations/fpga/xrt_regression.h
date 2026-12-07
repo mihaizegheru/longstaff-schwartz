@@ -2,6 +2,7 @@
 #define LONGSTAFF_SCHWARTZ_IMPLEMENTATIONS_FPGA_XRT_REGRESSION_H_
 
 #include <cstddef>
+#include <cstdint>
 #include <expected>
 #include <memory>
 #include <span>
@@ -15,6 +16,8 @@ struct HostConfig {
     std::string xclbin_path;
     std::string kernel_name = "FitQuadraticKernel";
     unsigned int device_index = 0;
+    bool use_mmio = false;
+    std::uint64_t mmio_base_addr = 0xA0000000ULL;
     bool emulate_on_cpu = false;
 };
 
@@ -25,7 +28,7 @@ struct KernelTimingsMs {
 };
 
 // Drop-in FPGA replacement for implementations/serial/regression.cc::FitQuadratic.
-// Pre-allocates reusable XRT buffers once for up to max_samples elements.
+// Pre-allocates reusable DMA buffers once for up to max_samples elements.
 class FpgaQuadraticFitter {
 public:
     static std::expected<FpgaQuadraticFitter, std::string> Create(const HostConfig& config,

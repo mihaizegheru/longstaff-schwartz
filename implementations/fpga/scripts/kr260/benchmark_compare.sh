@@ -93,6 +93,7 @@ COMMON_ARGS=(
 )
 
 FPGA_MODE_ARGS=()
+USE_SUDO_FPGA=0
 if [[ "${FORCE_EMULATE}" -eq 1 ]]; then
     FPGA_MODE_ARGS=(--emulate)
 elif [[ -n "${XCLBIN}" ]]; then
@@ -100,11 +101,15 @@ elif [[ -n "${XCLBIN}" ]]; then
 else
     shopt -s nullglob
     FOUND_XCLBINS=(/lib/firmware/xilinx/lsm-fpga/*.xclbin)
+    FOUND_BITBINS=(/lib/firmware/xilinx/lsm-fpga/*.bit.bin)
     shopt -u nullglob
     if [[ ${#FOUND_XCLBINS[@]} -gt 0 ]]; then
         FPGA_MODE_ARGS=(--xclbin "${FOUND_XCLBINS[0]}")
+    elif [[ ${#FOUND_BITBINS[@]} -gt 0 && -e "/dev/lsm_cma" ]]; then
+        FPGA_MODE_ARGS=(--mmio)
+        USE_SUDO_FPGA=1
     else
-        echo "[WARN] No .xclbin found in /lib/firmware/xilinx/lsm-fpga/; falling back to --emulate"
+        echo "[WARN] Neither .xclbin nor /dev/lsm_cma + .bit.bin active; falling back to --emulate"
         FPGA_MODE_ARGS=(--emulate)
     fi
 fi
@@ -132,7 +137,11 @@ echo "[BENCH] Running serial baseline..."
 SERIAL_JSON="$(run_measured "${TMP_SERIAL_TIME}" "${SERIAL_BIN}" "${COMMON_ARGS[@]}")"
 
 echo "[BENCH] Running FPGA backend (${FPGA_MODE_ARGS[*]})..."
-FPGA_JSON="$(run_measured "${TMP_FPGA_TIME}" "${FPGA_BIN}" "${FPGA_MODE_ARGS[@]}" "${COMMON_ARGS[@]}")"
+if [[ "${USE_SUDO_FPGA}" -eq 1 ]]; then
+    FPGA_JSON="$(run_measured "${TMP_FPGA_TIME}" sudo "${FPGA_BIN}" "${FPGA_MODE_ARGS[@]}" "${COMMON_ARGS[@]}")"
+else
+    FPGA_JSON="$(run_measured "${TMP_FPGA_TIME}" "${FPGA_BIN}" "${FPGA_MODE_ARGS[@]}" "${COMMON_ARGS[@]}")"
+fi
 
 OUT_FILE="${RESULTS_DIR}/kr260_compare_${PRESET}_${STAMP}.json"
 

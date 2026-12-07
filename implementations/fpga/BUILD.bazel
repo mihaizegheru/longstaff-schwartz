@@ -60,6 +60,7 @@ filegroup(
             "vivado/*.tcl",
             "scripts/*.ps1",
             "scripts/kr260/*.sh",
+            "scripts/kr260/lsm_cma/*",
         ],
         allow_empty = True,
     ),

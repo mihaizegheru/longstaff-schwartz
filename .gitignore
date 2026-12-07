@@ -11,6 +11,11 @@
 *.out
 *.gcda
 *.gcno
+*.ko
+*.mod
+*.mod.c
+*.order
+*.symvers
 __pycache__/
 .venv/
 .cache/

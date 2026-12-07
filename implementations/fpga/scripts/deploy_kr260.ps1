@@ -118,6 +118,7 @@ if ($LoadOverlay) {
 
 if ($RunBenchmark) {
     $postCmds += "$RemoteStageDir/scripts/benchmark_compare.sh --preset $BenchmarkPreset"
+    $needsTty = $true
 }
 
 Invoke-Ssh -Tty:$needsTty ($postCmds -join " && ")

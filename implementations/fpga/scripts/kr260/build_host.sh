@@ -58,9 +58,19 @@ ${CXX} -std=c++17 -O3 -DNDEBUG -Wno-unknown-pragmas -Wno-unused-label -I"${REPO_
     "${REPO_DIR}/implementations/fpga/hls/fit_quadratic_tb.cc" \
     -o "${OUT_DIR}/lsm_fpga_tb"
 
+CMA_DIR="${REPO_DIR}/implementations/fpga/scripts/kr260/lsm_cma"
+if [[ -d "${CMA_DIR}" && -d "/lib/modules/$(uname -r)/build" ]]; then
+    echo "[KR260] Building & loading /dev/lsm_cma kernel module..."
+    make -C "${CMA_DIR}"
+    if lsmod | grep -q "^lsm_cma "; then
+        sudo rmmod lsm_cma
+    fi
+    sudo insmod "${CMA_DIR}/lsm_cma.ko"
+fi
+
 echo "[KR260] Running kernel verification on ARM64..."
 "${OUT_DIR}/lsm_fpga_tb"
 
 echo "[KR260] Done. Example commands (1M paths x 150 steps, ~1.18 GiB RSS):"
-echo "  Serial: ${OUT_DIR}/lsm_serial --option put --spot 28 --strike 40 --rate 0.06 --dividend 0 --volatility 0.3 --maturity 2 --training-paths 1000000 --pricing-paths 50000 --steps 150 --seed 42 --iterations 2 --warmup 0"
-echo "  FPGA:   ${OUT_DIR}/lsm_fpga --xclbin /lib/firmware/xilinx/lsm-fpga/lsm-fpga.xclbin --option put --spot 28 --strike 40 --rate 0.06 --dividend 0 --volatility 0.3 --maturity 2 --training-paths 1000000 --pricing-paths 50000 --steps 150 --seed 42 --iterations 2 --warmup 0"
+echo "  Serial:    ${OUT_DIR}/lsm_serial --option put --spot 28 --strike 40 --rate 0.06 --dividend 0 --volatility 0.3 --maturity 2 --training-paths 1000000 --pricing-paths 50000 --steps 150 --seed 42 --iterations 2 --warmup 0"
+echo "  FPGA MMIO: sudo ${OUT_DIR}/lsm_fpga --mmio --option put --spot 28 --strike 40 --rate 0.06 --dividend 0 --volatility 0.3 --maturity 2 --training-paths 1000000 --pricing-paths 50000 --steps 150 --seed 42 --iterations 2 --warmup 0"
