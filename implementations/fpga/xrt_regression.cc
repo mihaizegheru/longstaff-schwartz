@@ -79,6 +79,26 @@ struct CmaBuffer {
         other.virt = nullptr;
     }
 
+    CmaBuffer& operator=(CmaBuffer&& other) noexcept {
+        if (this != &other) {
+            if (virt != nullptr && virt != MAP_FAILED) {
+                munmap(virt, size);
+            }
+            if (fd >= 0) {
+                close(fd);
+            }
+            fd = other.fd;
+            size = other.size;
+            phys_addr = other.phys_addr;
+            virt = other.virt;
+            other.fd = -1;
+            other.size = 0;
+            other.phys_addr = 0;
+            other.virt = nullptr;
+        }
+        return *this;
+    }
+
     ~CmaBuffer() {
         if (virt != nullptr && virt != MAP_FAILED) {
             munmap(virt, size);
@@ -128,6 +148,23 @@ struct MmioMap {
     MmioMap(MmioMap&& other) noexcept : fd(other.fd), size(other.size), regs(other.regs) {
         other.fd = -1;
         other.regs = nullptr;
+    }
+
+    MmioMap& operator=(MmioMap&& other) noexcept {
+        if (this != &other) {
+            if (regs != nullptr) {
+                munmap(const_cast<std::uint32_t*>(regs), size);
+            }
+            if (fd >= 0) {
+                close(fd);
+            }
+            fd = other.fd;
+            size = other.size;
+            regs = other.regs;
+            other.fd = -1;
+            other.regs = nullptr;
+        }
+        return *this;
     }
 
     ~MmioMap() {
