@@ -95,7 +95,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Vitis HLS failed with exit code $LASTEXITCODE"
 }
 
-$RptPath = Join-Path $BuildDir "lsm_fit_quadratic\solution1\syn\report\FitQuadraticKernel_csynth.rpt"
+$RptPath = Join-Path $BuildDir "p\s\syn\report\FitQuadraticKernel_csynth.rpt"
 if (Test-Path $RptPath) {
     Write-Host ""
     Write-Host "================ Synthesis Summary ($RptPath) ================" -ForegroundColor Green

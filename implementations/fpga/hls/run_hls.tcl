@@ -5,6 +5,9 @@
 set script_dir [file dirname [file normalize [info script]]]
 set repo_root [file normalize [file join $script_dir ".." ".." ".."]]
 set build_dir [file join $script_dir "build"]
+if {[info exists ::env(LSM_HLS_BUILD_DIR)] && $::env(LSM_HLS_BUILD_DIR) ne ""} {
+    set build_dir $::env(LSM_HLS_BUILD_DIR)
+}
 file mkdir $build_dir
 cd $build_dir
 
@@ -34,7 +37,8 @@ if {$mode eq "cosim"} {
     append tb_cflags " -DLSM_HLS_COSIM"
 }
 
-open_project -reset lsm_fit_quadratic
+# Short project/solution names keep Vivado subcore IP paths under Windows' 260-char limit.
+open_project -reset p
 set_top FitQuadraticKernel
 
 add_files [file join $script_dir "fit_quadratic_kernel.cc"] -cflags $cflags
@@ -42,7 +46,7 @@ add_files [file join $script_dir "fit_quadratic_kernel.h"]
 add_files [file join $script_dir "types.h"]
 add_files -tb [file join $script_dir "fit_quadratic_tb.cc"] -cflags $tb_cflags
 
-open_solution -reset solution1 -flow_target vitis
+open_solution -reset s -flow_target vitis
 set_part $part
 create_clock -period $clock_ns -name default
 
