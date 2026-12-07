@@ -58,6 +58,15 @@ ${CXX} -std=c++17 -O3 -DNDEBUG -Wno-unknown-pragmas -Wno-unused-label -I"${REPO_
     "${REPO_DIR}/implementations/fpga/hls/fit_quadratic_tb.cc" \
     -o "${OUT_DIR}/lsm_fpga_tb"
 
+echo "[KR260] Building isolated FitQuadratic benchmark -> ${OUT_DIR}/lsm_fit_bench"
+${CXX} ${CXXFLAGS} -Wno-unknown-pragmas -Wno-unused-label "${XRT_FLAGS[@]}" \
+    "${REPO_DIR}/implementations/serial/regression.cc" \
+    "${REPO_DIR}/implementations/fpga/hls/fit_quadratic_kernel.cc" \
+    "${REPO_DIR}/implementations/fpga/xrt_regression.cc" \
+    "${REPO_DIR}/implementations/fpga/scripts/kr260/fit_bench.cc" \
+    -o "${OUT_DIR}/lsm_fit_bench" \
+    "${XRT_LIBS[@]}"
+
 CMA_DIR="${REPO_DIR}/implementations/fpga/scripts/kr260/lsm_cma"
 if [[ -d "${CMA_DIR}" && -d "/lib/modules/$(uname -r)/build" ]]; then
     echo "[KR260] Building & loading /dev/lsm_cma kernel module..."

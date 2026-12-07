@@ -46,6 +46,7 @@ done
 BIN_DIR="${REPO_DIR}/build-kr260"
 SERIAL_BIN="${BIN_DIR}/lsm_serial"
 FPGA_BIN="${BIN_DIR}/lsm_fpga"
+FIT_BENCH_BIN="${BIN_DIR}/lsm_fit_bench"
 
 if [[ ! -x "${SERIAL_BIN}" || ! -x "${FPGA_BIN}" ]]; then
     echo "[ERR] Binaries not found in ${BIN_DIR}. Run build_host.sh first." >&2
@@ -128,30 +129,47 @@ TMP_FPGA_TIME="$(mktemp)"
 trap 'rm -f "${TMP_SERIAL_TIME}" "${TMP_FPGA_TIME}"' EXIT
 
 run_measured() {
-    local time_out="$1"
-    shift
+    local use_sudo="$1"
+    local time_out="$2"
+    shift 2
     if [[ -x "/usr/bin/time" ]]; then
-        /usr/bin/time -v -o "${time_out}" "$@"
+        if [[ "${use_sudo}" -eq 1 ]]; then
+            sudo /usr/bin/time -v -o "${time_out}" "$@"
+        else
+            /usr/bin/time -v -o "${time_out}" "$@"
+        fi
     else
         : > "${time_out}"
-        "$@"
+        if [[ "${use_sudo}" -eq 1 ]]; then
+            sudo "$@"
+        else
+            "$@"
+        fi
     fi
 }
 
 echo "[BENCH] Preset: ${PRESET} (train=${TRAIN_PATHS}, price=${PRICE_PATHS}, steps=${STEPS}, iters=${ITERS}, warmup=${WARMUP})"
 echo "[BENCH] Running serial baseline..."
-SERIAL_JSON="$(run_measured "${TMP_SERIAL_TIME}" "${SERIAL_BIN}" "${COMMON_ARGS[@]}")"
+SERIAL_JSON="$(run_measured 0 "${TMP_SERIAL_TIME}" "${SERIAL_BIN}" "${COMMON_ARGS[@]}")"
 
 echo "[BENCH] Running FPGA backend (${FPGA_MODE_ARGS[*]})..."
-if [[ "${USE_SUDO_FPGA}" -eq 1 ]]; then
-    FPGA_JSON="$(run_measured "${TMP_FPGA_TIME}" sudo "${FPGA_BIN}" "${FPGA_MODE_ARGS[@]}" "${COMMON_ARGS[@]}")"
-else
-    FPGA_JSON="$(run_measured "${TMP_FPGA_TIME}" "${FPGA_BIN}" "${FPGA_MODE_ARGS[@]}" "${COMMON_ARGS[@]}")"
+FPGA_JSON="$(run_measured "${USE_SUDO_FPGA}" "${TMP_FPGA_TIME}" "${FPGA_BIN}" "${FPGA_MODE_ARGS[@]}" "${COMMON_ARGS[@]}")"
+
+FIT_BENCH_JSON=""
+if [[ -x "${FIT_BENCH_BIN}" ]]; then
+    FIT_SAMPLES=$((TRAIN_PATHS / 2))
+    FIT_CALLS=$((STEPS > 1 ? STEPS - 1 : 1))
+    echo "[BENCH] Running isolated FitQuadratic benchmark (samples=${FIT_SAMPLES}, calls=${FIT_CALLS})..."
+    if [[ "${USE_SUDO_FPGA}" -eq 1 ]]; then
+        FIT_BENCH_JSON="$(sudo "${FIT_BENCH_BIN}" "${FPGA_MODE_ARGS[@]}" --samples "${FIT_SAMPLES}" --calls "${FIT_CALLS}")"
+    else
+        FIT_BENCH_JSON="$("${FIT_BENCH_BIN}" "${FPGA_MODE_ARGS[@]}" --samples "${FIT_SAMPLES}" --calls "${FIT_CALLS}")"
+    fi
 fi
 
 OUT_FILE="${RESULTS_DIR}/kr260_compare_${PRESET}_${STAMP}.json"
 
-python3 - "${SERIAL_JSON}" "${FPGA_JSON}" "${TMP_SERIAL_TIME}" "${TMP_FPGA_TIME}" "${OUT_FILE}" <<'PY'
+python3 - "${SERIAL_JSON}" "${FPGA_JSON}" "${TMP_SERIAL_TIME}" "${TMP_FPGA_TIME}" "${OUT_FILE}" "${FIT_BENCH_JSON}" <<'PY'
 import json
 import re
 import sys
@@ -159,6 +177,7 @@ import sys
 serial_data = json.loads(sys.argv[1])
 fpga_data = json.loads(sys.argv[2])
 serial_time_path, fpga_time_path, out_path = sys.argv[3], sys.argv[4], sys.argv[5]
+fit_bench_data = json.loads(sys.argv[6]) if len(sys.argv) > 6 and sys.argv[6].strip() else None
 
 def parse_rss_mib(path):
     with open(path, "r", encoding="utf-8", errors="ignore") as f:
@@ -182,6 +201,8 @@ summary = {
         "fpga_peak_rss_mib": fpga_rss,
     },
 }
+if fit_bench_data is not None:
+    summary["isolated_fit"] = fit_bench_data
 
 with open(out_path, "w", encoding="utf-8") as f:
     json.dump(summary, f, indent=2)
@@ -208,6 +229,19 @@ for key in (
 ):
     if key in fpga_data:
         print(f"  {key:<22}: {fpga_data[key]:10.2f} ms")
+if fit_bench_data is not None:
+    print("---- Isolated FitQuadratic (CPU vs. FPGA) ----")
+    print(f"  Samples x Calls       : {fit_bench_data['samples']} x {fit_bench_data['calls']}")
+    print(f"  Serial FitQuadratic   : {fit_bench_data['serial_fit_ms']:10.2f} ms")
+    print(
+        f"  FPGA PL Kernel Only   : {fit_bench_data['kernel_ms']:10.2f} ms"
+        f"  ({fit_bench_data['pure_kernel_speedup']:.2f}x)"
+    )
+    print(
+        f"  FPGA Total (w/ Sync)  : {fit_bench_data['fpga_fit_total_ms']:10.2f} ms"
+        f"  ({fit_bench_data['with_sync_speedup']:.2f}x)"
+    )
+    print(f"  Max Coeff |Diff|      : {fit_bench_data['max_coeff_diff']:.3e}")
 print(f"Saved JSON      : {out_path}")
 print("============================================================\n")
 PY
