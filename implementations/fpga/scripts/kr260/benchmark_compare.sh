@@ -106,8 +106,14 @@ else
     if [[ ${#FOUND_XCLBINS[@]} -gt 0 ]]; then
         FPGA_MODE_ARGS=(--xclbin "${FOUND_XCLBINS[0]}")
     elif [[ ${#FOUND_BITBINS[@]} -gt 0 && -e "/dev/lsm_cma" ]]; then
-        FPGA_MODE_ARGS=(--mmio)
-        USE_SUDO_FPGA=1
+        if command -v xmutil >/dev/null 2>&1 &&
+           ! sudo xmutil listapps 2>/dev/null | awk '$1=="lsm-fpga" && $NF=="0" {found=1} END {exit !found}'; then
+            echo "[WARN] lsm-fpga overlay is not actively loaded (run load_overlay.sh); falling back to --emulate"
+            FPGA_MODE_ARGS=(--emulate)
+        else
+            FPGA_MODE_ARGS=(--mmio)
+            USE_SUDO_FPGA=1
+        fi
     else
         echo "[WARN] Neither .xclbin nor /dev/lsm_cma + .bit.bin active; falling back to --emulate"
         FPGA_MODE_ARGS=(--emulate)

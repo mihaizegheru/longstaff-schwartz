@@ -17,15 +17,12 @@ if [[ ! -d "${STAGE_DIR}" ]]; then
     exit 1
 fi
 
-shopt -s nullglob
-DTBOS=("${STAGE_DIR}"/*.dtbo)
-shopt -u nullglob
-
-if [[ ${#DTBOS[@]} -eq 0 && -f "${STAGE_DIR}/pl.dtsi" ]]; then
+if [[ -f "${STAGE_DIR}/pl.dtsi" ]]; then
     if ! command -v dtc >/dev/null 2>&1; then
         echo "[KR260] Installing device-tree-compiler to compile pl.dtsi -> ${APP_NAME}.dtbo..."
         sudo apt-get update && sudo apt-get install -y device-tree-compiler
     fi
+    rm -f "${STAGE_DIR}"/*.dtbo
     echo "[KR260] Compiling ${STAGE_DIR}/pl.dtsi -> ${STAGE_DIR}/${APP_NAME}.dtbo"
     dtc -@ -O dtb -o "${STAGE_DIR}/${APP_NAME}.dtbo" "${STAGE_DIR}/pl.dtsi"
 fi

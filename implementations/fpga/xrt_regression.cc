@@ -52,6 +52,24 @@ constexpr std::uint32_t kCtrlSampleCount = 0x34;
 
 constexpr std::uint32_t kApStart = 0x1u;
 constexpr std::uint32_t kApDone = 0x2u;
+constexpr std::uint32_t kApIdle = 0x4u;
+constexpr std::uint64_t kLowDdrLimit = 0x80000000ULL;
+
+inline void DmaWriteBarrier() {
+#if defined(__aarch64__)
+    asm volatile("dsb oshst" ::: "memory");
+#else
+    std::atomic_thread_fence(std::memory_order_seq_cst);
+#endif
+}
+
+inline void DmaReadBarrier() {
+#if defined(__aarch64__)
+    asm volatile("dsb oshld" ::: "memory");
+#else
+    std::atomic_thread_fence(std::memory_order_seq_cst);
+#endif
+}
 
 struct LsmCmaAllocInfo {
     std::uint64_t size;
@@ -286,6 +304,29 @@ std::expected<FpgaQuadraticFitter, std::string> FpgaQuadraticFitter::Create(
             return std::unexpected(out_cma.error());
         }
 
+        const auto in_low_ddr = [](const CmaBuffer& buf) {
+            return buf.phys_addr < kLowDdrLimit && buf.size <= kLowDdrLimit - buf.phys_addr;
+        };
+        if (!in_low_ddr(*x_cma) || !in_low_ddr(*y_cma) || !in_low_ddr(*out_cma)) {
+            return std::unexpected(
+                "CMA buffer physical address lies outside KR260 2 GiB low-DDR PL window");
+        }
+
+        // Read AP_CTRL to clear any stale COR ap_done latch from an interrupted run
+        // and verify the kernel is idle and responding on the AXI-Lite bus.
+        const auto idle_deadline = Clock::now() + std::chrono::seconds(1);
+        std::uint32_t status = ReadReg(mmio->regs, kCtrlApCtrl);
+        while ((status & kApIdle) == 0u && status != 0xffffffffu && Clock::now() < idle_deadline) {
+            status = ReadReg(mmio->regs, kCtrlApCtrl);
+        }
+        if (status == 0xffffffffu) {
+            return std::unexpected(
+                "MMIO AP_CTRL read 0xFFFFFFFF (is the lsm-fpga overlay loaded?)");
+        }
+        if ((status & kApIdle) == 0u) {
+            return std::unexpected("FPGA kernel is not idle on initialization");
+        }
+
         impl->mmio = std::move(*mmio);
         impl->x_cma = std::move(*x_cma);
         impl->y_cma = std::move(*y_cma);
@@ -374,20 +415,25 @@ std::expected<QuadraticModelData, std::string> FpgaQuadraticFitter::Fit(
             y_dst[i] = static_cast<Real>(targets[i]);
         }
 
-        std::atomic_thread_fence(std::memory_order_seq_cst);
+        DmaWriteBarrier();
         const auto t1 = Clock::now();
         timings_.sync_to_device_ms += ElapsedMs(t0, t1);
 
         WriteReg(impl_->mmio.regs, kCtrlSampleCount, count_u32);
         WriteReg(impl_->mmio.regs, kCtrlApCtrl, kApStart);
 
+        const auto deadline = t1 + std::chrono::seconds(10);
+        std::uint32_t polls = 0;
         while ((ReadReg(impl_->mmio.regs, kCtrlApCtrl) & kApDone) == 0u) {
+            if ((++polls & 0x3ffu) == 0u && Clock::now() >= deadline) {
+                return std::unexpected("FPGA kernel timed out waiting for ap_done");
+            }
         }
 
         const auto t2 = Clock::now();
         timings_.kernel_ms += ElapsedMs(t1, t2);
 
-        std::atomic_thread_fence(std::memory_order_seq_cst);
+        DmaReadBarrier();
         const auto* out_src = static_cast<const QuadraticModelData*>(impl_->out_cma.virt);
         model = out_src[0];
         const auto t3 = Clock::now();

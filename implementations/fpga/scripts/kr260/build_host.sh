@@ -66,6 +66,9 @@ if [[ -d "${CMA_DIR}" && -d "/lib/modules/$(uname -r)/build" ]]; then
         sudo rmmod lsm_cma
     fi
     sudo insmod "${CMA_DIR}/lsm_cma.ko"
+else
+    echo "[WARN] Skipping /dev/lsm_cma build: /lib/modules/$(uname -r)/build not found."
+    echo "       Install headers with: sudo apt-get install -y linux-headers-$(uname -r)"
 fi
 
 echo "[KR260] Running kernel verification on ARM64..."

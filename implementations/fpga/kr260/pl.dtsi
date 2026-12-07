@@ -10,4 +10,18 @@
             firmware-name = "lsm-fpga.bit.bin";
         };
     };
+
+    fragment@1 {
+        target = <&amba>;
+        __overlay__ {
+            clocking0: clocking0 {
+                #clock-cells = <0>;
+                compatible = "xlnx,fclk";
+                clocks = <&zynqmp_clk 71>;
+                assigned-clocks = <&zynqmp_clk 71>;
+                assigned-clock-rates = <200000000>;
+                clock-output-names = "fabric_clk";
+            };
+        };
+    };
 };
