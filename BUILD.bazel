@@ -5,6 +5,11 @@ alias(
     actual = "//implementations/serial:serial",
 )
 
+alias(
+    name = "fpga",
+    actual = "//implementations/fpga:fpga",
+)
+
 # Inventory includes source directories for backends still awaiting implementation.
 filegroup(
     name = "all_sources",
@@ -14,6 +19,7 @@ filegroup(
         "//implementations/pthreads:sources",
         "//implementations/openmp:sources",
         "//implementations/cuda:sources",
+        "//implementations/fpga:sources",
         "//implementations/mpi:sources",
     ],
 )

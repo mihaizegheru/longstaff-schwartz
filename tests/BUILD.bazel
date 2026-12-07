@@ -39,3 +39,17 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+cc_test(
+    name = "fpga_kernel_test",
+    size = "small",
+    srcs = ["fpga_kernel_test.cc"],
+    deps = [
+        "//common:option",
+        "//implementations/fpga:fit_quadratic_kernel",
+        "//implementations/fpga:longstaff_schwartz",
+        "//implementations/serial:longstaff_schwartz",
+        "//implementations/serial:regression",
+        "@googletest//:gtest_main",
+    ],
+)

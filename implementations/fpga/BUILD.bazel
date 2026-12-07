@@ -1,0 +1,66 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+cc_library(
+    name = "fit_quadratic_kernel",
+    srcs = ["hls/fit_quadratic_kernel.cc"],
+    hdrs = [
+        "hls/fit_quadratic_kernel.h",
+        "hls/types.h",
+    ],
+    copts = [
+        "-Wno-unknown-pragmas",
+        "-Wno-unused-label",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "xrt_regression",
+    srcs = ["xrt_regression.cc"],
+    hdrs = ["xrt_regression.h"],
+    deps = [
+        ":fit_quadratic_kernel",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "longstaff_schwartz",
+    srcs = ["longstaff_schwartz.cc"],
+    hdrs = ["longstaff_schwartz.h"],
+    deps = [
+        ":xrt_regression",
+        "//common:option",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "fpga",
+    srcs = ["main.cc"],
+    deps = [
+        ":longstaff_schwartz",
+        ":xrt_regression",
+        "//common:option",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "sources",
+    srcs = glob(
+        [
+            "*.cc",
+            "*.h",
+            "hls/*.cc",
+            "hls/*.h",
+            "hls/*.cfg",
+            "hls/*.tcl",
+            "kr260/*",
+            "scripts/*.ps1",
+            "scripts/kr260/*.sh",
+        ],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
