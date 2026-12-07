@@ -124,8 +124,8 @@ fi
 RESULTS_DIR="${REPO_DIR}/results"
 mkdir -p "${RESULTS_DIR}"
 STAMP="$(date +%Y%m%d_%H%M%S)"
-TMP_SERIAL_TIME="$(mktemp)"
-TMP_FPGA_TIME="$(mktemp)"
+TMP_SERIAL_TIME="$(mktemp -p "${RESULTS_DIR}" .time_serial.XXXXXX)"
+TMP_FPGA_TIME="$(mktemp -p "${RESULTS_DIR}" .time_fpga.XXXXXX)"
 trap 'rm -f "${TMP_SERIAL_TIME}" "${TMP_FPGA_TIME}"' EXIT
 
 run_measured() {
