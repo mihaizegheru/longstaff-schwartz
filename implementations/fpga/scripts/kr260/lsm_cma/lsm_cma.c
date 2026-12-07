@@ -90,6 +90,11 @@ static long lsm_cma_ioctl(struct file* filp, unsigned int cmd, unsigned long arg
 
     info.size = aligned_size;
     info.phys_addr = (u64)handle;
+    if (info.phys_addr >= 0x80000000ULL || aligned_size > 0x80000000ULL - info.phys_addr) {
+        dma_free_coherent(lsm_cma_miscdev.this_device, aligned_size, virt, handle);
+        mutex_unlock(&ctx->lock);
+        return -ERANGE;
+    }
 
     if (copy_to_user((void __user*)arg, &info, sizeof(info))) {
         dma_free_coherent(lsm_cma_miscdev.this_device, aligned_size, virt, handle);
@@ -143,8 +148,9 @@ static int __init lsm_cma_init(void) {
     if (ret) {
         return ret;
     }
-    ret = dma_coerce_mask_and_coherent(lsm_cma_miscdev.this_device, DMA_BIT_MASK(31));
+    ret = dma_coerce_mask_and_coherent(lsm_cma_miscdev.this_device, DMA_BIT_MASK(32));
     if (ret) {
+        pr_err("lsm_cma: dma_coerce_mask_and_coherent(32) failed: %d\n", ret);
         misc_deregister(&lsm_cma_miscdev);
         return ret;
     }
