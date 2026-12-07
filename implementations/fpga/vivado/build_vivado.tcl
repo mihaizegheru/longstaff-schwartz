@@ -35,6 +35,12 @@ if {[info exists ::env(NUMBER_OF_PROCESSORS)] && $::env(NUMBER_OF_PROCESSORS) ne
     set jobs $::env(NUMBER_OF_PROCESSORS)
 }
 
+set max_threads $jobs
+if {$::tcl_platform(platform) eq "windows" && $max_threads > 8} {
+    set max_threads 8
+}
+set_param general.maxThreads $max_threads
+
 file delete -force $proj_dir
 file mkdir $proj_dir
 file mkdir $build_dir
