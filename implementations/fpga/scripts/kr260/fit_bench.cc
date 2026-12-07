@@ -87,7 +87,7 @@ int main(int argc, char* argv[]) {
         std::cerr << "fit_bench: fpga warmup failed: " << fpga_warm.error() << '\n';
         return EXIT_FAILURE;
     }
-    fitter->ResetTimings();
+    const auto warm_timings = fitter->timings();
 
     lsm::serial::internal::QuadraticModel serial_model;
     const auto s_t0 = Clock::now();
@@ -112,7 +112,11 @@ int main(int argc, char* argv[]) {
         fpga_model = *res;
     }
     const double fpga_fit_total_ms = ElapsedMs(f_t0, Clock::now());
-    const auto& timings = fitter->timings();
+    const auto& end_timings = fitter->timings();
+    const double kernel_ms = end_timings.kernel_ms - warm_timings.kernel_ms;
+    const double sync_to_device_ms = end_timings.sync_to_device_ms - warm_timings.sync_to_device_ms;
+    const double sync_from_device_ms =
+        end_timings.sync_from_device_ms - warm_timings.sync_from_device_ms;
 
     const double max_coeff_diff = std::max({
         std::abs(serial_model.coefficients[0] - fpga_model.c0),
@@ -120,17 +124,18 @@ int main(int argc, char* argv[]) {
         std::abs(serial_model.coefficients[2] - fpga_model.c2),
     });
 
-    const double pure_kernel_speedup =
-        timings.kernel_ms > 0.0 ? serial_fit_ms / timings.kernel_ms : 0.0;
+    const double pure_kernel_speedup = kernel_ms > 0.0 ? serial_fit_ms / kernel_ms : 0.0;
     const double with_sync_speedup =
         fpga_fit_total_ms > 0.0 ? serial_fit_ms / fpga_fit_total_ms : 0.0;
 
+    const char* mode_str =
+        config.emulate_on_cpu ? "cpu_emulation" : (config.use_mmio ? "mmio" : "xrt");
+
     std::cout << std::setprecision(12) << "{\"samples\":" << samples << ",\"calls\":" << calls
-              << ",\"mode\":\"" << fitter->mode_name() << "\",\"serial_fit_ms\":" << serial_fit_ms
-              << ",\"fpga_fit_total_ms\":" << fpga_fit_total_ms
-              << ",\"kernel_ms\":" << timings.kernel_ms
-              << ",\"sync_to_device_ms\":" << timings.sync_to_device_ms
-              << ",\"sync_from_device_ms\":" << timings.sync_from_device_ms
+              << ",\"mode\":\"" << mode_str << "\",\"serial_fit_ms\":" << serial_fit_ms
+              << ",\"fpga_fit_total_ms\":" << fpga_fit_total_ms << ",\"kernel_ms\":" << kernel_ms
+              << ",\"sync_to_device_ms\":" << sync_to_device_ms
+              << ",\"sync_from_device_ms\":" << sync_from_device_ms
               << ",\"pure_kernel_speedup\":" << pure_kernel_speedup
               << ",\"with_sync_speedup\":" << with_sync_speedup
               << ",\"max_coeff_diff\":" << max_coeff_diff << "}\n";
