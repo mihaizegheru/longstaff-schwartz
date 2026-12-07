@@ -66,9 +66,9 @@ set_property -dict [list \
     CONFIG.PSU__USE__S_AXI_GP2 {1} \
     CONFIG.PSU__USE__S_AXI_GP3 {1} \
     CONFIG.PSU__USE__S_AXI_GP4 {1} \
-    CONFIG.PSU__SAXIGP2__DATA_WIDTH {64} \
-    CONFIG.PSU__SAXIGP3__DATA_WIDTH {64} \
-    CONFIG.PSU__SAXIGP4__DATA_WIDTH {64} \
+    CONFIG.PSU__SAXIGP2__DATA_WIDTH {128} \
+    CONFIG.PSU__SAXIGP3__DATA_WIDTH {128} \
+    CONFIG.PSU__SAXIGP4__DATA_WIDTH {128} \
 ] [get_bd_cells ps]
 
 # Instantiate FitQuadraticKernel HLS IP (short cell name 'fq' keeps generated IP paths short).
