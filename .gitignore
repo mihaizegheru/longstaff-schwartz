@@ -17,3 +17,11 @@ __pycache__/
 .vscode/
 .idea/
 *~
+implementations/fpga/hls/build/
+build-kr260/
+*.xo
+*.xclbin
+*.bit.bin
+*.dtbo
+vitis_hls.log
+hls_run.log
