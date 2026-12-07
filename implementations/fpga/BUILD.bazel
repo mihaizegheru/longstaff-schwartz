@@ -57,6 +57,7 @@ filegroup(
             "hls/*.cfg",
             "hls/*.tcl",
             "kr260/*",
+            "vivado/*.tcl",
             "scripts/*.ps1",
             "scripts/kr260/*.sh",
         ],

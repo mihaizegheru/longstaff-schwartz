@@ -37,6 +37,11 @@ if {$mode eq "cosim"} {
     append tb_cflags " -DLSM_HLS_COSIM"
 }
 
+set flow "vitis"
+if {$mode eq "vivado_ip" || $mode eq "bitstream"} {
+    set flow "vivado"
+}
+
 # Short project/solution names keep Vivado subcore IP paths under Windows' 260-char limit.
 open_project -reset p
 set_top FitQuadraticKernel
@@ -46,7 +51,7 @@ add_files [file join $script_dir "fit_quadratic_kernel.h"]
 add_files [file join $script_dir "types.h"]
 add_files -tb [file join $script_dir "fit_quadratic_tb.cc"] -cflags $tb_cflags
 
-open_solution -reset s -flow_target vitis
+open_solution -reset s -flow_target $flow
 set_part $part
 create_clock -period $clock_ns -name default
 
@@ -57,7 +62,7 @@ if {$mode eq "csim" || $mode eq "all"} {
     csim_design -clean
 }
 
-if {$mode eq "csynth" || $mode eq "cosim" || $mode eq "export" || $mode eq "all"} {
+if {$mode eq "csynth" || $mode eq "cosim" || $mode eq "export" || $mode eq "vivado_ip" || $mode eq "bitstream" || $mode eq "all"} {
     csynth_design
 }
 
@@ -69,6 +74,12 @@ if {$mode eq "export" || $mode eq "all"} {
     set export_dir [file join $build_dir "export"]
     file mkdir $export_dir
     export_design -format xo -output [file join $export_dir "FitQuadraticKernel.xo"]
+}
+
+if {$mode eq "vivado_ip" || $mode eq "bitstream"} {
+    set export_dir [file join $build_dir "export"]
+    file mkdir $export_dir
+    export_design -format ip_catalog -output [file join $export_dir "FitQuadraticKernel_ip.zip"]
 }
 
 exit

@@ -27,6 +27,9 @@ the AMD/Xilinx Kria KR260 (`xck26-sfvc784-2LV-c`, Zynq UltraScale+ MPSoC) at `20
 # Export Vitis kernel .xo
 .\implementations\fpga\scripts\run_hls.ps1 -Mode export
 
+# Full Windows Vivado build (HLS IP + Block Design + Bitstream -> lsm-fpga.bit.bin + pl.dtsi)
+.\implementations\fpga\scripts\run_hls.ps1 -Mode bitstream
+
 # Mixed precision build (FP32 DDR storage + FP64 accumulators)
 .\implementations\fpga\scripts\run_hls.ps1 -Mode csynth -Fp32Storage
 ```

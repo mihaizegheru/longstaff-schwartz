@@ -74,11 +74,11 @@ if (-not $SyncScriptsOnly -and $ArtifactsDir -ne "") {
     }
 
     $files = Get-ChildItem -Path $ArtifactsDir -File | Where-Object {
-        $_.Extension -in @(".xclbin", ".bin", ".dtbo", ".json")
+        $_.Extension -in @(".xclbin", ".bin", ".dtbo", ".dtsi", ".json")
     }
 
     if ($files.Count -eq 0) {
-        throw "No .xclbin, .bit.bin, .dtbo, or .json files found in $ArtifactsDir"
+        throw "No .xclbin, .bit.bin, .dtbo, .dtsi, or .json files found in $ArtifactsDir"
     }
 
     Write-Host "[SCP] Uploading $($files.Count) firmware artifact(s) from $ArtifactsDir ..." -ForegroundColor Cyan
