@@ -4,7 +4,7 @@
 # speedup comparison table (plus saves raw JSON under results/).
 #
 # Usage:
-#   ./benchmark_compare.sh [--preset quick|medium|kr260] [--xclbin PATH]
+#   ./benchmark_compare.sh [--preset quick|medium|large] [--xclbin PATH]
 #                          [--emulate] [--repo-dir DIR]
 
 set -euo pipefail
@@ -68,16 +68,16 @@ case "${PRESET}" in
         ITERS=2
         WARMUP=0
         ;;
-    kr260)
-        # ~1.18 GiB Peak RSS (safe on 4 GB KR260 with 0B swap).
-        TRAIN_PATHS=1000000
+    large)
+        # ~2.38 GiB Peak RSS (near-limit stress test on 4 GB KR260 with 0B swap).
+        TRAIN_PATHS=2000000
         PRICE_PATHS=50000
         STEPS=150
-        ITERS=2
+        ITERS=1
         WARMUP=0
         ;;
     *)
-        echo "[ERR] Invalid preset '${PRESET}'. Use quick, medium, or kr260." >&2
+        echo "[ERR] Invalid preset '${PRESET}'. Use quick, medium, or large." >&2
         exit 1
         ;;
 esac

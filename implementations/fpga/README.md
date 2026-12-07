@@ -55,7 +55,7 @@ On the KR260 (`ubuntu@kria-kr260.lan`):
 # Reload overlay manually
 ~/lsm-fpga-deploy/scripts/load_overlay.sh lsm-fpga
 
-# Run side-by-side Serial vs. FPGA benchmark & profiling comparison (presets: quick | medium | kr260)
+# Run side-by-side Serial vs. FPGA benchmark & profiling comparison (presets: quick | medium | large)
 ~/lsm-fpga-deploy/scripts/benchmark_compare.sh --preset quick
-~/lsm-fpga-deploy/scripts/benchmark_compare.sh --preset kr260
+~/lsm-fpga-deploy/scripts/benchmark_compare.sh --preset large
 ```

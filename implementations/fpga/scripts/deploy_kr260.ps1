@@ -26,7 +26,7 @@ param(
 
     [switch]$RunBenchmark,
 
-    [ValidateSet("quick", "medium", "kr260")]
+    [ValidateSet("quick", "medium", "large")]
     [string]$BenchmarkPreset = "quick",
 
     [switch]$CheckBoard
