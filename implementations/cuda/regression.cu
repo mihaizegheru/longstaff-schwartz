@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cfloat>
 #include <cstddef>
+#include <cstring>
 #include <string>
 
 #define LSM_CUDA_TRY(expression)                                                      \
@@ -82,32 +83,20 @@ __device__ double Midpoint(double a, double b) {
     return a / 2.0 + b / 2.0;
 }
 
-__global__ void MinMaxPartials(const double* stock_prices, const double* targets,
-                               std::size_t count, double* partial_min, double* partial_max,
-                               int* partial_nonfinite) {
+struct Extremes {
+    double minimum;
+    double maximum;
+    int nonfinite;
+};
+
+__device__ Extremes BlockExtremes(Extremes value) {
     __shared__ double shared_min[kThreads];
     __shared__ double shared_max[kThreads];
     __shared__ int shared_nonfinite[kThreads];
 
-    double minimum = CUDART_INF;
-    double maximum = -CUDART_INF;
-    int nonfinite = 0;
-
-    for (std::size_t i = FirstIndex(); i < count; i += GridStride()) {
-        const double price = stock_prices[i];
-
-        if (!isfinite(price) || !isfinite(targets[i])) {
-            nonfinite = 1;
-            continue;
-        }
-
-        minimum = fmin(minimum, price);
-        maximum = fmax(maximum, price);
-    }
-
-    shared_min[threadIdx.x] = minimum;
-    shared_max[threadIdx.x] = maximum;
-    shared_nonfinite[threadIdx.x] = nonfinite;
+    shared_min[threadIdx.x] = value.minimum;
+    shared_max[threadIdx.x] = value.maximum;
+    shared_nonfinite[threadIdx.x] = value.nonfinite;
     __syncthreads();
 
     for (int stride = kThreads / 2; stride > 0; stride /= 2) {
@@ -120,36 +109,61 @@ __global__ void MinMaxPartials(const double* stock_prices, const double* targets
         __syncthreads();
     }
 
+    return {shared_min[0], shared_max[0], shared_nonfinite[0]};
+}
+
+__global__ void MinMaxPartials(const double* stock_prices, const double* targets,
+                               std::size_t count, double* partial_min, double* partial_max,
+                               int* partial_nonfinite) {
+    Extremes local = {CUDART_INF, -CUDART_INF, 0};
+
+    for (std::size_t i = FirstIndex(); i < count; i += GridStride()) {
+        const double price = stock_prices[i];
+
+        if (!isfinite(price) || !isfinite(targets[i])) {
+            local.nonfinite = 1;
+            continue;
+        }
+
+        local.minimum = fmin(local.minimum, price);
+        local.maximum = fmax(local.maximum, price);
+    }
+
+    const Extremes block = BlockExtremes(local);
+
     if (threadIdx.x == 0) {
-        partial_min[blockIdx.x] = shared_min[0];
-        partial_max[blockIdx.x] = shared_max[0];
-        partial_nonfinite[blockIdx.x] = shared_nonfinite[0];
+        partial_min[blockIdx.x] = block.minimum;
+        partial_max[blockIdx.x] = block.maximum;
+        partial_nonfinite[blockIdx.x] = block.nonfinite;
     }
 }
 
 __global__ void FinishMinMax(const double* partial_min, const double* partial_max,
                              const int* partial_nonfinite, int partial_count, std::size_t count,
                              FitState* state) {
-    double minimum = CUDART_INF;
-    double maximum = -CUDART_INF;
-    int nonfinite = 0;
+    Extremes local = {CUDART_INF, -CUDART_INF, 0};
 
-    for (int block = 0; block < partial_count; ++block) {
-        minimum = fmin(minimum, partial_min[block]);
-        maximum = fmax(maximum, partial_max[block]);
-        nonfinite |= partial_nonfinite[block];
+    if (threadIdx.x < partial_count) {
+        local = {partial_min[threadIdx.x], partial_max[threadIdx.x],
+                 partial_nonfinite[threadIdx.x]};
     }
 
-    *state = {};
-    state->nonfinite = nonfinite;
-    state->stopped = nonfinite;
+    const Extremes all = BlockExtremes(local);
 
-    if (nonfinite) {
+    if (threadIdx.x != 0) {
         return;
     }
 
-    state->center = Midpoint(minimum, maximum);
-    state->scale = fmax(maximum - state->center, state->center - minimum);
+    *state = {};
+    state->nonfinite = all.nonfinite;
+    state->stopped = all.nonfinite;
+
+    if (all.nonfinite) {
+        return;
+    }
+
+    state->center = Midpoint(all.minimum, all.maximum);
+    state->scale = fmax(all.maximum - state->center, state->center - all.minimum);
 
     if (state->scale == 0.0) {
         state->scale = 1.0;
@@ -271,6 +285,8 @@ struct Workspace {
     double* stock_prices = nullptr;
     double* targets = nullptr;
     double* columns = nullptr;
+    double* pinned_stock_prices = nullptr;
+    double* pinned_targets = nullptr;
     double* partial_a = nullptr;
     double* partial_b = nullptr;
     int* partial_flags = nullptr;
@@ -289,15 +305,26 @@ std::string Reserve(Workspace& workspace, std::size_t count) {
         return {};
     }
 
+    const std::size_t capacity = std::max(count, 2 * workspace.capacity);
+
     LSM_CUDA_TRY(cudaFree(workspace.stock_prices));
     LSM_CUDA_TRY(cudaFree(workspace.targets));
     LSM_CUDA_TRY(cudaFree(workspace.columns));
+    LSM_CUDA_TRY(cudaFreeHost(workspace.pinned_stock_prices));
+    LSM_CUDA_TRY(cudaFreeHost(workspace.pinned_targets));
     workspace.capacity = 0;
+    workspace.stock_prices = nullptr;
+    workspace.targets = nullptr;
+    workspace.columns = nullptr;
+    workspace.pinned_stock_prices = nullptr;
+    workspace.pinned_targets = nullptr;
 
-    LSM_CUDA_TRY(cudaMalloc(&workspace.stock_prices, count * sizeof(double)));
-    LSM_CUDA_TRY(cudaMalloc(&workspace.targets, count * sizeof(double)));
-    LSM_CUDA_TRY(cudaMalloc(&workspace.columns, 3 * count * sizeof(double)));
-    workspace.capacity = count;
+    LSM_CUDA_TRY(cudaMalloc(&workspace.stock_prices, capacity * sizeof(double)));
+    LSM_CUDA_TRY(cudaMalloc(&workspace.targets, capacity * sizeof(double)));
+    LSM_CUDA_TRY(cudaMalloc(&workspace.columns, 3 * capacity * sizeof(double)));
+    LSM_CUDA_TRY(cudaMallocHost(&workspace.pinned_stock_prices, capacity * sizeof(double)));
+    LSM_CUDA_TRY(cudaMallocHost(&workspace.pinned_targets, capacity * sizeof(double)));
+    workspace.capacity = capacity;
 
     return {};
 }
@@ -312,10 +339,14 @@ std::string FactorOnDevice(const double* stock_prices, const double* targets, st
         return error;
     }
 
-    LSM_CUDA_TRY(cudaMemcpy(workspace.stock_prices, stock_prices, count * sizeof(double),
-                            cudaMemcpyHostToDevice));
-    LSM_CUDA_TRY(cudaMemcpy(workspace.targets, targets, count * sizeof(double),
-                            cudaMemcpyHostToDevice));
+    const std::size_t bytes = count * sizeof(double);
+
+    std::memcpy(workspace.pinned_stock_prices, stock_prices, bytes);
+    LSM_CUDA_TRY(cudaMemcpyAsync(workspace.stock_prices, workspace.pinned_stock_prices, bytes,
+                                 cudaMemcpyHostToDevice));
+    std::memcpy(workspace.pinned_targets, targets, bytes);
+    LSM_CUDA_TRY(cudaMemcpyAsync(workspace.targets, workspace.pinned_targets, bytes,
+                                 cudaMemcpyHostToDevice));
 
     const int blocks = static_cast<int>(
         std::min<std::size_t>(kMaxBlocks, (count + kThreads - 1) / kThreads));
@@ -325,8 +356,8 @@ std::string FactorOnDevice(const double* stock_prices, const double* targets, st
     MinMaxPartials<<<blocks, kThreads>>>(workspace.stock_prices, workspace.targets, count,
                                          workspace.partial_a, workspace.partial_b,
                                          workspace.partial_flags);
-    FinishMinMax<<<1, 1>>>(workspace.partial_a, workspace.partial_b, workspace.partial_flags,
-                           blocks, count, state);
+    FinishMinMax<<<1, kThreads>>>(workspace.partial_a, workspace.partial_b,
+                                  workspace.partial_flags, blocks, count, state);
 
     const int column_count = static_cast<int>(std::min<std::size_t>(3, count));
 
