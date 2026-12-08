@@ -3,4 +3,6 @@
 
 # build --repo_env=CUDA_PATH=/usr/local/cuda
 # build:cuda --@rules_cuda//cuda:archs=compute_80:compute_80,sm_80
+# RTX 50-series (compute capability 12.0, CUDA 12.8 or newer):
+# build:cuda --@rules_cuda//cuda:archs=compute_120:compute_120,sm_120
 # build --jobs=8

@@ -4,7 +4,9 @@ C++23 project for separately profiling serial, pthreads, OpenMP,
 CUDA, and MPI implementations of the Longstaff–Schwartz algorithm.
 
 The serial implementation prices single-asset American puts and calls with
-Longstaff–Schwartz Monte Carlo. Parallel backend directories remain scaffolds.
+Longstaff–Schwartz Monte Carlo. The CUDA backend runs the same code with the
+continuation-value regression on the GPU; the other parallel backends remain
+scaffolds.
 
 ## Serial pricing
 
@@ -31,6 +33,22 @@ fall back to a linear or constant fit. Non-dividend calls with nonnegative rates
 are held to maturity. The reported standard error measures valuation sampling
 error conditional on the trained policy; it excludes policy-fitting and grid
 approximation error. See [serial design](docs/serial.md) for the API and tests.
+
+## CUDA regression
+
+The CUDA binary compiles the serial sources unchanged and replaces only
+`FitQuadratic` with a GPU version (`implementations/cuda/regression.cu`). It needs
+a CUDA toolkit and a `.bazelrc.local` naming it and the GPU architecture (see
+`.bazelrc.local.example`). Combine `--config=cuda` with `--config=release`;
+alone it builds unoptimized host code.
+
+```sh
+bazel run --config=release --config=cuda //implementations/cuda:cuda -- --steps 100
+bazel test --config=release --config=cuda //tests:cuda_regression_test //tests:cuda_test
+```
+
+The CUDA targets are tagged `manual`, so `bazel build //...` and CI do not need
+a toolkit. The CUDA tests reuse the serial and regression suites unchanged.
 
 ## Layout
 
@@ -68,8 +86,9 @@ bazel build --config=profile //...
 bazel test --config=debug //tests/...
 ```
 
-The serial executable is `bazel-bin/implementations/serial/serial`. CUDA, MPI,
-pthreads, and OpenMP do not have runnable targets yet.
+The serial executable is `bazel-bin/implementations/serial/serial` and the CUDA
+executable is `bazel-bin/implementations/cuda/cuda`. MPI, pthreads, and OpenMP do
+not have runnable targets yet.
 
 Available configurations:
 
@@ -79,7 +98,7 @@ Available configurations:
 | `--config=release` | Optimized build |
 | `--config=profile` | Optimized build with debug symbols and frame pointers |
 | `--config=sanitize` | Debug build with address and undefined-behavior sanitizers |
-| `--config=cuda` | Enable CUDA rules when GPU targets are added |
+| `--config=cuda` | Enable CUDA rules; combine with `--config=release` |
 | `--config=cuda-profile` | Profiling build with CUDA source line information |
 
 The host toolchain convention is Linux with GCC 13 or newer and C++23.
