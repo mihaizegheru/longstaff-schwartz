@@ -28,6 +28,31 @@ cc_test(
     ],
 )
 
+# The CUDA backend reuses the serial suites unchanged. Manual because they need
+# a CUDA toolkit to build and a GPU to run; "local" gives access to the device.
+cc_test(
+    name = "cuda_regression_test",
+    size = "small",
+    srcs = ["regression_test.cc"],
+    deps = [
+        "//implementations/cuda:regression",
+        "@googletest//:gtest_main",
+    ],
+    tags = ["manual", "local"],
+)
+
+cc_test(
+    name = "cuda_test",
+    size = "medium",
+    srcs = ["serial_test.cc"],
+    deps = [
+        "//common:option",
+        "//implementations/cuda:longstaff_schwartz",
+        "@googletest//:gtest_main",
+    ],
+    tags = ["manual", "local"],
+)
+
 cc_test(
     name = "cli_test",
     size = "small",

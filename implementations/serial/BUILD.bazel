@@ -1,5 +1,18 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 
+# The CUDA backend compiles these sources unchanged and swaps in its own regression.
+exports_files(
+    [
+        "cli.cc",
+        "cli.h",
+        "longstaff_schwartz.cc",
+        "longstaff_schwartz.h",
+        "main.cc",
+        "regression.h",
+    ],
+    visibility = ["//implementations/cuda:__pkg__"],
+)
+
 cc_library(
     name = "cli",
     srcs = ["cli.cc"],

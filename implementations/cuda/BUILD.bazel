@@ -1,5 +1,52 @@
-# Future executable: //implementations/cuda:cuda
-# Use rules_cuda's cuda_library for .cu sources and mark GPU targets manual.
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_cuda//cuda:defs.bzl", "cuda_library")
+
+# Only the continuation-value regression runs on the GPU. Every other source is
+# compiled from implementations/serial, so this binary differs from the serial
+# one only in FitQuadratic. GPU targets are manual: build them explicitly with
+# --config=cuda on a machine with a CUDA toolkit.
+
+cuda_library(
+    name = "regression_kernels",
+    srcs = ["regression.cu"],
+    hdrs = ["regression.cuh"],
+    tags = ["manual"],
+)
+
+# Replaces //implementations/serial:regression behind the same header.
+cc_library(
+    name = "regression",
+    srcs = ["regression.cc"],
+    hdrs = ["//implementations/serial:regression.h"],
+    deps = [":regression_kernels"],
+    tags = ["manual"],
+    visibility = ["//tests:__pkg__"],
+)
+
+cc_library(
+    name = "longstaff_schwartz",
+    srcs = ["//implementations/serial:longstaff_schwartz.cc"],
+    hdrs = ["//implementations/serial:longstaff_schwartz.h"],
+    deps = [":regression", "//common:option"],
+    tags = ["manual"],
+    visibility = ["//tests:__pkg__"],
+)
+
+cc_library(
+    name = "cli",
+    srcs = ["//implementations/serial:cli.cc"],
+    hdrs = ["//implementations/serial:cli.h"],
+    deps = [":longstaff_schwartz", "//common:option"],
+    tags = ["manual"],
+)
+
+cc_binary(
+    name = "cuda",
+    srcs = ["//implementations/serial:main.cc"],
+    deps = [":cli", ":longstaff_schwartz", "//common:option"],
+    tags = ["manual"],
+)
+
 filegroup(
     name = "sources",
     srcs = glob(["*.cc", "*.h", "*.cu", "*.cuh"], allow_empty = True),
