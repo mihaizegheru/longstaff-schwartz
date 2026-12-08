@@ -12,6 +12,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  profiling:
+    name: Profiling script tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Apptainer runner and Slurm submission
+        run: python3 -m unittest discover -s tests -p '*_test.py' -v
+
   scaffold:
     name: Validate scaffold
     runs-on: ubuntu-24.04

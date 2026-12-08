@@ -3,8 +3,9 @@
 C++23 project for separately profiling serial, pthreads, OpenMP,
 CUDA, and MPI implementations of the Longstaff–Schwartz algorithm.
 
-The serial implementation prices single-asset American puts and calls with
-Longstaff–Schwartz Monte Carlo. Parallel backend directories remain scaffolds.
+The serial and pthreads implementations price single-asset American puts and
+calls with Longstaff–Schwartz Monte Carlo. OpenMP, CUDA, and MPI directories
+remain scaffolds.
 
 ## Serial pricing
 
@@ -43,7 +44,7 @@ implementations/
   cuda/                     CUDA C++ implementation (.cu/.cuh)
   mpi/                      Distributed MPI implementation
 tests/                      GoogleTest numerical, API, and CLI tests
-scripts/                    Future benchmark and profiling tools
+scripts/                    Editor setup and Apptainer/Slurm profiling tools
 docs/                       Profiling and team conventions
 results/                    Local benchmark results (ignored by Git)
 profiles/                   Local profiler output (ignored by Git)
@@ -68,8 +69,9 @@ bazel build --config=profile //...
 bazel test --config=debug //tests/...
 ```
 
-The serial executable is `bazel-bin/implementations/serial/serial`. CUDA, MPI,
-pthreads, and OpenMP do not have runnable targets yet.
+The executables are `bazel-bin/implementations/serial/serial` and
+`bazel-bin/implementations/pthreads/pthreads`. CUDA, MPI, and OpenMP do not have
+runnable targets yet.
 
 Available configurations:
 
@@ -78,6 +80,7 @@ Available configurations:
 | `--config=debug` | Debug build |
 | `--config=release` | Optimized build |
 | `--config=profile` | Optimized build with debug symbols and frame pointers |
+| `--config=gprof` | Profiling build instrumented with GNU `-pg` (serial only) |
 | `--config=sanitize` | Debug build with address and undefined-behavior sanitizers |
 | `--config=cuda` | Enable CUDA rules when GPU targets are added |
 | `--config=cuda-profile` | Profiling build with CUDA source line information |
@@ -109,6 +112,24 @@ python3 scripts/refresh_compile_commands.py
 Use clangd 21 with the current GCC 13 toolchain, then restart the language server.
 See [editor setup](docs/editor-setup.md) for VS Code settings and troubleshooting
 missing includes or C++23 types highlighted as errors.
+
+## Cluster profiling
+
+From a checkout on the university FEP, submit a profiling job with:
+
+```sh
+python3 scripts/profile_cluster.py --backend serial --cpus-per-task 1
+python3 scripts/profile_cluster.py --backend pthreads --cpus-per-task 8 --mem 4G --time 00:10:00 --hint nomultithread -- --training-paths 100000 --pricing-paths 100000 --steps 50 --iterations 5 --seed 42
+```
+
+Use `--dry-run` to preview a job locally without submitting anything. The script
+requests one Slurm task on `haswell`, builds and runs inside Apptainer on a
+compute node, and saves logs and profiles under `profiles/`. For pthreads,
+`--cpus-per-task 8` also selects eight worker threads. A plain run and a smaller
+Callgrind run are enabled by default; `--profilers` selects other tools.
+
+See [cluster profiling](docs/profiling.md#university-cluster) for image/toolchain
+requirements, profiler selection, resource flags, and output files.
 
 ## Collaboration
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Profile the serial executable with perf, gprof, and Callgrind in Apptainer."""
+"""Profile a shared-memory CPU backend inside an Apptainer compute-node job."""
 
 import argparse
 import datetime
@@ -23,10 +23,6 @@ DEFAULT_IMAGE = (
 DEFAULT_ARGS = (
     "--training-paths 100000 --pricing-paths 100000 "
     "--steps 50 --iterations 5 --seed 42"
-)
-DEFAULT_CALLGRIND_ARGS = (
-    "--training-paths 2000 --pricing-paths 2000 "
-    "--steps 50 --iterations 1 --seed 42"
 )
 
 # /usr/bin/perf can be a wrapper requiring the host kernel's tools package.
@@ -53,8 +49,14 @@ class ProfileError(RuntimeError):
     pass
 
 
-def parse_arguments(argv=None):
+CPU_BACKENDS = ("serial", "pthreads", "openmp")
+
+
+def argument_parser():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--backend", choices=CPU_BACKENDS, default="serial")
+    parser.add_argument("--threads", type=int,
+                        help="Worker threads; defaults to allocated CPUs for threaded backends")
     parser.add_argument("--image", type=Path, default=Path(DEFAULT_IMAGE))
     parser.add_argument("--apptainer", default="apptainer")
     parser.add_argument("--bazel", default="bazel",
@@ -63,32 +65,101 @@ def parse_arguments(argv=None):
                         help="Use an existing container-compatible profiling binary")
     parser.add_argument("--gprof-binary", type=Path,
                         help="Use an existing binary compiled and linked with -pg")
-    parser.add_argument("--args", default=DEFAULT_ARGS,
-                        help="Quoted serial CLI arguments for plain/perf/gprof runs")
-    parser.add_argument("--callgrind-args", default=DEFAULT_CALLGRIND_ARGS,
-                        help="Quoted smaller serial workload for Callgrind")
+    parser.add_argument("--args", default=None,
+                        help="Quoted program arguments; alternatively put them after --")
+    parser.add_argument("--callgrind-args", default=None,
+                        help="Override the smaller workload (default: same model, 2000 paths)")
     parser.add_argument("--profilers", nargs="+", choices=("perf", "gprof", "callgrind"),
-                        default=["perf", "gprof", "callgrind"])
+                        default=None)
     parser.add_argument("--perf-event", default="cpu-clock:u")
     parser.add_argument("--frequency", type=int, default=999)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--dry-run", action="store_true",
                         help="Print the plan without creating files or running tools")
-    args = parser.parse_args(argv)
+    parser.add_argument("--require-slurm", action="store_true",
+                        help="Refuse execution outside a Slurm allocation")
+    parser.add_argument("program", nargs=argparse.REMAINDER,
+                        help="Program arguments after -- (overrides the default workload)")
+    return parser
 
+
+def normalize_arguments(parser, args):
     if args.frequency <= 0:
         parser.error("--frequency must be positive")
+    if args.threads is not None and args.threads <= 0:
+        parser.error("--threads must be positive")
 
     try:
-        args.program_args = shlex.split(args.args)
-        args.small_args = shlex.split(args.callgrind_args)
+        program = args.program[1:] if args.program[:1] == ["--"] else args.program
+        if program and args.args is not None:
+            parser.error("use either --args or program arguments after --")
+        args.program_args = program or shlex.split(args.args if args.args is not None else DEFAULT_ARGS)
+        if args.callgrind_args is not None:
+            args.small_args = shlex.split(args.callgrind_args)
+        else:
+            # Keep the option, model, date grid, seed, and thread settings. Only
+            # reduce the path budget and repetitions for instrumentation.
+            args.small_args = []
+            index = 0
+            budget_flags = {"--training-paths", "--pricing-paths", "--iterations", "--warmup"}
+            while index < len(args.program_args):
+                if args.program_args[index] in budget_flags:
+                    if index + 1 == len(args.program_args):
+                        parser.error(f"missing value for {args.program_args[index]}")
+                    index += 2
+                else:
+                    args.small_args.append(args.program_args[index])
+                    index += 1
+            args.small_args += ["--training-paths", "2000", "--pricing-paths", "2000",
+                                "--iterations", "1", "--warmup", "0"]
     except ValueError as error:
         parser.error(str(error))
+
+    args.profilers = args.profilers or (
+        ["perf", "gprof", "callgrind"] if args.backend == "serial" else ["perf", "callgrind"])
+    if args.backend != "serial" and "gprof" in args.profilers:
+        parser.error("gprof is restricted to serial: GNU -pg call counts are unreliable "
+                     "for multithreaded programs; use perf or callgrind")
+
+    def explicit_threads(arguments):
+        values = []
+        for index, value in enumerate(arguments):
+            if value == "--threads":
+                try:
+                    count = int(arguments[index + 1])
+                except (IndexError, ValueError):
+                    parser.error("program --threads requires a positive integer")
+                if count <= 0:
+                    parser.error("program --threads requires a positive integer")
+                values.append(count)
+        return values[-1] if values else None
+
+    normal_threads = explicit_threads(args.program_args)
+    small_threads = explicit_threads(args.small_args)
+    if args.backend == "serial":
+        if args.threads is not None or normal_threads or small_threads:
+            parser.error("the serial backend does not accept --threads")
+    else:
+        allocation = (args.cpus_per_task if hasattr(args, "cpus_per_task")
+                      else os.environ.get("SLURM_CPUS_PER_TASK"))
+        allocated_cpus = int(allocation) if allocation else None
+        workers = args.threads or normal_threads or allocated_cpus or 4
+        if args.threads is not None and normal_threads not in (None, args.threads):
+            parser.error("--threads conflicts with the program workload's --threads")
+        if small_threads not in (None, workers):
+            parser.error("Callgrind and normal workloads must use the same thread count")
+        if allocated_cpus is not None and workers > allocated_cpus:
+            parser.error("worker threads exceed the requested/allocated CPUs; request more CPUs")
+        args.threads = workers
+        if normal_threads is None:
+            args.program_args += ["--threads", str(workers)]
+        if small_threads is None:
+            args.small_args += ["--threads", str(workers)]
 
     args.image = args.image.expanduser().resolve()
     job = os.environ.get("SLURM_JOB_ID", "local")
     stamp = datetime.datetime.now().astimezone().strftime("%Y%m%dT%H%M%S%f")
-    args.output_dir = (args.output_dir or ROOT / "profiles" / f"{job}_{stamp}")
+    args.output_dir = (args.output_dir or ROOT / "profiles" / f"{args.backend}_{job}_{stamp}")
     args.output_dir = args.output_dir.expanduser().resolve()
 
     for path in (ROOT, args.output_dir):
@@ -103,13 +174,21 @@ def parse_arguments(argv=None):
     return args
 
 
+def parse_arguments(argv=None):
+    parser = argument_parser()
+    return normalize_arguments(parser, parser.parse_args(argv))
+
+
 class ProfilingRun:
     def __init__(self, args):
         self.args = args
         self.output = args.output_dir
+        self.binary = f"/results/bin/{args.backend}"
         self.summary = {
             "started_at": datetime.datetime.now().astimezone().isoformat(),
             "image": str(args.image),
+            "backend": args.backend,
+            "threads": args.threads,
             "host": platform.node(),
             "platform": platform.platform(),
             "program_args": args.program_args,
@@ -131,7 +210,8 @@ class ProfilingRun:
         temporary.replace(self.output / "summary.json")
 
     def container_command(self, command, cwd="/workspace", environment=None):
-        environment = environment or {}
+        environment = {"OMP_NUM_THREADS": str(self.args.threads or 1),
+                       "OMP_DYNAMIC": "FALSE", **(environment or {})}
         return [
             self.args.apptainer, "exec", "--cleanenv",
             "--bind", f"{ROOT}:/workspace",
@@ -180,7 +260,7 @@ class ProfilingRun:
                 raise ProfileError(f"Binary does not exist: {source}")
             shutil.copy2(source, destination)
         else:
-            config = "gprof" if name == "serial_pg" else "profile"
+            config = "gprof" if name.endswith("_pg") else "profile"
             expected = (ROOT / ".bazelversion").read_text().strip()
             version = self.run(f"{config}-bazel-version", [self.args.bazel, "--version"])
             if version != f"bazel {expected}":
@@ -198,14 +278,17 @@ class ProfilingRun:
             try:
                 jobs = max(1, int(os.environ.get("SLURM_CPUS_PER_TASK", "1")))
                 self.run(f"{config}-build",
-                         base + ["build", *flags, f"--jobs={jobs}", "//:serial"])
+                         base + ["build", *flags, f"--jobs={jobs}",
+                                 f"//implementations/{self.args.backend}:{self.args.backend}"])
             except ProfileError as error:
-                raise ProfileError(f"C++23 build failed. The image needs a compiler and "
-                                   f"standard library supporting std::expected (GCC 13+).\n{error}")
+                raise ProfileError(f"Bazel build failed for {self.args.backend}. Verify the "
+                                   "backend is implemented and the image supports C++23 "
+                                   f"and std::expected (GCC 13+).\n{error}")
 
             binary_dir = self.run(f"{config}-binary-dir", base + ["info", *flags, "bazel-bin"])
             self.run(f"{config}-snapshot", ["cp", "--",
-                     f"{binary_dir}/implementations/serial/serial", f"/results/bin/{name}"])
+                     f"{binary_dir}/implementations/{self.args.backend}/{self.args.backend}",
+                     f"/results/bin/{name}"])
 
         if not destination.is_file():
             raise ProfileError(f"Build did not produce {destination}")
@@ -213,20 +296,20 @@ class ProfilingRun:
         self.summary["binaries"][name] = {
             "sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
             "source": str(source) if source else "Bazel build inside container",
-            "config": "gprof" if name == "serial_pg" else "profile",
+            "config": "gprof" if name.endswith("_pg") else "profile",
         }
         return f"/results/bin/{name}"
 
     def plain(self):
-        binary = self.snapshot(self.args.binary, "serial")
+        binary = self.snapshot(self.args.binary, self.args.backend)
         # Also catches incompatible GLIBC/GLIBCXX in supplied host binaries.
         self.run("binary-check", [binary, "--help"])
         output = self.run("plain", [binary, *self.args.program_args],
                           "plain/result.json", "plain/stderr.log")
         result = json.loads(output)
-        if (not isinstance(result, dict) or result.get("backend") != "serial" or
+        if (not isinstance(result, dict) or result.get("backend") != self.args.backend or
                 not {"price", "mean_ms"}.issubset(result)):
-            raise ProfileError("Plain run did not return a serial pricing result")
+            raise ProfileError(f"Plain run did not return a {self.args.backend} pricing result")
 
         self.summary["stages"]["plain"] = {"status": "ok", "result": result}
         print(f"Plain run: price={result['price']:.8f}, mean_ms={result['mean_ms']:.3f}",
@@ -238,7 +321,7 @@ class ProfilingRun:
         self.run("perf-record", [
             perf, "record", "-m", "16", "-F", str(self.args.frequency),
             "--call-graph", "fp", "-e", self.args.perf_event,
-            "-o", "/results/perf/perf.data", "--", "/results/bin/serial",
+            "-o", "/results/perf/perf.data", "--", self.binary,
             *self.args.program_args,
         ], "perf/result.json", "perf/record.log")
 
@@ -254,7 +337,7 @@ class ProfilingRun:
     def gprof(self):
         gprof = self.find_tool("gprof")
         self.run("gprof-version", [gprof, "--version"])
-        binary = self.snapshot(self.args.gprof_binary, "serial_pg")
+        binary = self.snapshot(self.args.gprof_binary, f"{self.args.backend}_pg")
         self.run("gprof-run", [binary, *self.args.program_args],
                  "gprof/result.json", "gprof/run.log", cwd="/results/gprof",
                  environment={"GMON_OUT_PREFIX": "/results/gprof/gmon"})
@@ -275,7 +358,7 @@ class ProfilingRun:
         self.run("callgrind-run", [
             valgrind, "--tool=callgrind",
             "--callgrind-out-file=/results/callgrind/callgrind.out",
-            "/results/bin/serial", *self.args.small_args,
+            self.binary, *self.args.small_args,
         ], "callgrind/result.json", "callgrind/run.log")
         if not (self.output / "callgrind/callgrind.out").is_file():
             raise ProfileError("Callgrind returned success without producing a profile")
@@ -339,14 +422,20 @@ def main(argv=None):
         print("DRY RUN: no tools executed and no files created")
         print(f"Image: {args.image}\nResults: {args.output_dir}")
         if args.binary is None:
+            jobs = max(1, int(os.environ.get("SLURM_CPUS_PER_TASK", "1")))
             print(shlex.join(runner.container_command(
                 [args.bazel, "--batch", "--host_jvm_args=-Xmx1024m", "build",
-                 "--config=profile", "--jobs=1", "//:serial"])))
-        print(shlex.join(runner.container_command(["/results/bin/serial", *args.program_args])))
+                 "--config=profile", f"--jobs={jobs}",
+                 f"//implementations/{args.backend}:{args.backend}"])))
+        print(shlex.join(runner.container_command([runner.binary, *args.program_args])))
         print(f"Profilers: {', '.join(args.profilers)}")
         print(f"perf: {args.perf_event}, {args.frequency} Hz; host permissions still apply")
         print(f"Callgrind workload: {shlex.join(args.small_args)}")
         return 0
+
+    if args.require_slurm and not os.environ.get("SLURM_JOB_ID"):
+        raise ProfileError("This profiling run requires a Slurm allocation; submit it with "
+                           "scripts/profile_cluster.py from FEP")
 
     if not args.image.is_file():
         raise ProfileError(f"Apptainer image not found: {args.image}. "

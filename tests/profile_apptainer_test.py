@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 import textwrap
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,9 +69,11 @@ if tool == "bazel":
     else:
         assert "build" in args
         source = home / ("instrumented" if "--config=gprof" in args else "normal")
-        destination = base / "implementations/serial/serial"
+        backend = args[-1].split(":")[-1]
+        destination = base / "implementations" / backend / backend
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(source.read_bytes())
+        destination.write_text(source.read_text().replace('BACKEND = "serial"',
+                                                           'BACKEND = ' + repr(backend)))
         destination.chmod(0o755)
     sys.exit(0)
 
@@ -110,12 +113,13 @@ from pathlib import Path
 import sys
 
 INSTRUMENTED = REPLACE_INSTRUMENTED
+BACKEND = "serial"
 if "--help" in sys.argv:
     print("Usage: serial")
 else:
     if INSTRUMENTED:
         Path(os.environ["GMON_OUT_PREFIX"] + "." + str(os.getpid())).write_text("gmon")
-    print(json.dumps({"backend": "serial", "price": 4.45, "mean_ms": 1.0,
+    print(json.dumps({"backend": BACKEND, "price": 4.45, "mean_ms": 1.0,
                       "instrumented": INSTRUMENTED, "argv": sys.argv[1:]}))
 '''
 
@@ -205,6 +209,44 @@ class ApptainerProfilingTest(unittest.TestCase):
                                      "--image", str(self.directory / "missing.sif"),
                                      "--apptainer", "missing-apptainer"])
         self.assertEqual(result, 0)
+        self.assertFalse(self.output.exists())
+
+    def test_pthreads_builds_selected_target_and_uses_allocated_threads(self):
+        with mock.patch.dict("os.environ", {"SLURM_CPUS_PER_TASK": "8"}):
+            self.assertEqual(self.run_profile("--backend", "pthreads"), 0)
+        summary = json.loads((self.output / "summary.json").read_text())
+        self.assertEqual(summary["backend"], "pthreads")
+        self.assertEqual(summary["threads"], 8)
+        self.assertNotIn("gprof", summary["stages"])
+        result = json.loads((self.output / "plain/result.json").read_text())
+        self.assertEqual(result["backend"], "pthreads")
+        self.assertEqual(result["argv"][-2:], ["--threads", "8"])
+        self.assertTrue((self.output / "bin/pthreads").is_file())
+
+    def test_callgrind_preserves_the_model_and_only_reduces_the_budget(self):
+        parsed = PROFILING.parse_arguments([
+            "--backend", "pthreads", "--threads", "3", "--", "--option", "call",
+            "--spot", "80", "--steps", "100", "--seed", "9",
+            "--training-paths", "50000", "--pricing-paths", "60000", "--iterations", "5",
+        ])
+        self.assertEqual(parsed.small_args[:8],
+                         ["--option", "call", "--spot", "80", "--steps", "100", "--seed", "9"])
+        self.assertIn("2000", parsed.small_args)
+        self.assertNotIn("50000", parsed.small_args)
+        self.assertEqual(parsed.small_args[-2:], ["--threads", "3"])
+
+    def test_multithreaded_gprof_and_oversubscription_are_rejected(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                PROFILING.parse_arguments(["--backend", "pthreads", "--profilers", "gprof"])
+            with mock.patch.dict("os.environ", {"SLURM_CPUS_PER_TASK": "2"}):
+                with self.assertRaises(SystemExit):
+                    PROFILING.parse_arguments(["--backend", "pthreads", "--threads", "4"])
+
+    def test_required_allocation_refuses_login_node_execution(self):
+        with mock.patch.dict("os.environ", {}, clear=True):
+            with self.assertRaisesRegex(PROFILING.ProfileError, "Slurm allocation"):
+                self.run_profile("--require-slurm")
         self.assertFalse(self.output.exists())
 
 

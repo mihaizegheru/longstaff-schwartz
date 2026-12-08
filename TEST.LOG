@@ -1,0 +1,1226 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 1K of event 'cycles:u'
+# Event count (approx.): 9299100239
+#
+# Children      Self  Command  Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+# ........  ........  .......  ....................  ......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+   100.00%     0.00%  serial   serial                [.] _start
+            |
+            ---_start
+               __libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--63.21%--operator() (inlined)
+               |          |          
+               |          |--34.75%--std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          |          |          
+               |          |          |--29.83%--lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          
+               |          |          |          |--15.95%--lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+               |          |          |          |          |          
+               |          |          |          |          |--5.68%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.99%--std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.65%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --0.58%--operator()<std::span<double const>&> (inlined)
+               |          |          |          |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+               |          |          |          |          
+               |          |          |          |--3.47%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          |          |          
+               |          |          |          |--1.31%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          operator()<const std::vector<double>&> (inlined)
+               |          |          |          |          operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.24%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     operator() (inlined)
+               |          |          |          |          
+               |          |          |          |--0.93%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          |          |          |          
+               |          |          |           --0.85%--std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+               |          |          |          
+               |          |          |--3.71%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          |          
+               |          |           --0.72%--__fma_fma3
+               |          |          
+               |          |--22.31%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          |          
+               |          |          |--13.86%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          |          
+               |          |          |          |--4.94%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--2.55%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          |          
+               |          |          |          |          |           --1.09%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.66%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          |          
+               |          |          |           --1.53%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |                     |          
+               |          |          |                      --0.58%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          
+               |          |          |--4.96%--__ieee754_exp_fma
+               |          |          |          
+               |          |           --1.43%--exp@@GLIBC_2.29
+               |          |          
+               |           --5.04%--__ieee754_log_fma
+               |          
+               |--21.74%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          
+               |          |--14.44%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          
+               |          |          |--5.02%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |          |--2.41%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          
+               |          |          |          |           --0.81%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |           --1.54%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          
+               |          |           --2.07%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |                     |          
+               |          |                      --0.53%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          
+               |          |--4.24%--__ieee754_exp_fma
+               |          |          
+               |           --1.37%--exp@@GLIBC_2.29
+               |          
+               |--5.89%--__ieee754_log_fma
+               |          
+               |--5.51%--lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+               |          |          
+               |          |--1.28%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          
+               |           --1.03%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |                     operator()<const std::vector<double>&> (inlined)
+               |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |                     __invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     operator() (inlined)
+               |          
+               |--1.69%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          
+               |           --0.52%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          
+                --0.65%--__fma_fma3
+
+   100.00%     0.00%  serial   libc.so.6             [.] __libc_start_main@@GLIBC_2.34
+            |
+            ---__libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--63.21%--operator() (inlined)
+               |          |          
+               |          |--34.75%--std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          |          |          
+               |          |          |--29.83%--lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          
+               |          |          |          |--15.95%--lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+               |          |          |          |          |          
+               |          |          |          |          |--5.68%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.99%--std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.65%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --0.58%--operator()<std::span<double const>&> (inlined)
+               |          |          |          |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+               |          |          |          |          
+               |          |          |          |--3.47%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          |          |          
+               |          |          |          |--1.31%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          operator()<const std::vector<double>&> (inlined)
+               |          |          |          |          operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.24%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     operator() (inlined)
+               |          |          |          |          
+               |          |          |          |--0.93%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          |          |          |          
+               |          |          |           --0.85%--std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+               |          |          |          
+               |          |          |--3.71%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          |          
+               |          |           --0.72%--__fma_fma3
+               |          |          
+               |          |--22.31%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          |          
+               |          |          |--13.86%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          |          
+               |          |          |          |--4.94%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--2.55%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          |          
+               |          |          |          |          |           --1.09%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.66%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          |          
+               |          |          |           --1.53%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |                     |          
+               |          |          |                      --0.58%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          
+               |          |          |--4.96%--__ieee754_exp_fma
+               |          |          |          
+               |          |           --1.43%--exp@@GLIBC_2.29
+               |          |          
+               |           --5.04%--__ieee754_log_fma
+               |          
+               |--21.74%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          
+               |          |--14.44%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          
+               |          |          |--5.02%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |          |--2.41%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          
+               |          |          |          |           --0.81%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |           --1.54%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          
+               |          |           --2.07%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |                     |          
+               |          |                      --0.53%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          
+               |          |--4.24%--__ieee754_exp_fma
+               |          |          
+               |           --1.37%--exp@@GLIBC_2.29
+               |          
+               |--5.89%--__ieee754_log_fma
+               |          
+               |--5.51%--lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+               |          |          
+               |          |--1.28%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          
+               |           --1.03%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |                     operator()<const std::vector<double>&> (inlined)
+               |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |                     __invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     operator() (inlined)
+               |          
+               |--1.69%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          
+               |           --0.52%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          
+                --0.65%--__fma_fma3
+
+   100.00%     0.00%  serial   libc.so.6             [.] call_init (inlined)
+            |
+            ---call_init (inlined)
+               __libc_start_call_main
+               main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--63.21%--operator() (inlined)
+               |          |          
+               |          |--34.75%--std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          |          |          
+               |          |          |--29.83%--lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          
+               |          |          |          |--15.95%--lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+               |          |          |          |          |          
+               |          |          |          |          |--5.68%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.99%--std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.65%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --0.58%--operator()<std::span<double const>&> (inlined)
+               |          |          |          |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+               |          |          |          |          
+               |          |          |          |--3.47%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          |          |          
+               |          |          |          |--1.31%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          operator()<const std::vector<double>&> (inlined)
+               |          |          |          |          operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.24%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     operator() (inlined)
+               |          |          |          |          
+               |          |          |          |--0.93%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          |          |          |          
+               |          |          |           --0.85%--std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+               |          |          |          
+               |          |          |--3.71%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          |          
+               |          |           --0.72%--__fma_fma3
+               |          |          
+               |          |--22.31%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          |          
+               |          |          |--13.86%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          |          
+               |          |          |          |--4.94%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--2.55%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          |          
+               |          |          |          |          |           --1.09%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.66%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          |          
+               |          |          |           --1.53%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |                     |          
+               |          |          |                      --0.58%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          
+               |          |          |--4.96%--__ieee754_exp_fma
+               |          |          |          
+               |          |           --1.43%--exp@@GLIBC_2.29
+               |          |          
+               |           --5.04%--__ieee754_log_fma
+               |          
+               |--21.74%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          
+               |          |--14.44%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          
+               |          |          |--5.02%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |          |--2.41%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          
+               |          |          |          |           --0.81%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |           --1.54%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          
+               |          |           --2.07%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |                     |          
+               |          |                      --0.53%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          
+               |          |--4.24%--__ieee754_exp_fma
+               |          |          
+               |           --1.37%--exp@@GLIBC_2.29
+               |          
+               |--5.89%--__ieee754_log_fma
+               |          
+               |--5.51%--lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+               |          |          
+               |          |--1.28%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          
+               |           --1.03%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |                     operator()<const std::vector<double>&> (inlined)
+               |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |                     __invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     operator() (inlined)
+               |          
+               |--1.69%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          
+               |           --0.52%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          
+                --0.65%--__fma_fma3
+
+   100.00%     0.00%  serial   libc.so.6             [.] __libc_start_call_main
+            |
+            ---__libc_start_call_main
+               main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--63.21%--operator() (inlined)
+               |          |          
+               |          |--34.75%--std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          |          |          
+               |          |          |--29.83%--lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          
+               |          |          |          |--15.95%--lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+               |          |          |          |          |          
+               |          |          |          |          |--5.68%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.99%--std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.65%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --0.58%--operator()<std::span<double const>&> (inlined)
+               |          |          |          |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+               |          |          |          |          
+               |          |          |          |--3.47%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          |          |          
+               |          |          |          |--1.31%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          operator()<const std::vector<double>&> (inlined)
+               |          |          |          |          operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.24%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     operator() (inlined)
+               |          |          |          |          
+               |          |          |          |--0.93%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          |          |          |          
+               |          |          |           --0.85%--std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+               |          |          |          
+               |          |          |--3.71%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          |          
+               |          |           --0.72%--__fma_fma3
+               |          |          
+               |          |--22.31%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          |          
+               |          |          |--13.86%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          |          
+               |          |          |          |--4.94%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--2.55%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          |          
+               |          |          |          |          |           --1.09%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.66%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          |          
+               |          |          |           --1.53%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |                     |          
+               |          |          |                      --0.58%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          
+               |          |          |--4.96%--__ieee754_exp_fma
+               |          |          |          
+               |          |           --1.43%--exp@@GLIBC_2.29
+               |          |          
+               |           --5.04%--__ieee754_log_fma
+               |          
+               |--21.74%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          
+               |          |--14.44%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          
+               |          |          |--5.02%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |          |--2.41%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          
+               |          |          |          |           --0.81%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |           --1.54%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          
+               |          |           --2.07%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |                     |          
+               |          |                      --0.53%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          
+               |          |--4.24%--__ieee754_exp_fma
+               |          |          
+               |           --1.37%--exp@@GLIBC_2.29
+               |          
+               |--5.89%--__ieee754_log_fma
+               |          
+               |--5.51%--lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+               |          |          
+               |          |--1.28%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          
+               |           --1.03%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |                     operator()<const std::vector<double>&> (inlined)
+               |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |                     __invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     operator() (inlined)
+               |          
+               |--1.69%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          
+               |           --0.52%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          
+                --0.65%--__fma_fma3
+
+   100.00%     0.00%  serial   serial                [.] main
+            |
+            ---main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--63.21%--operator() (inlined)
+               |          |          
+               |          |--34.75%--std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          |          |          
+               |          |          |--29.83%--lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          
+               |          |          |          |--15.95%--lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+               |          |          |          |          |          
+               |          |          |          |          |--5.68%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.99%--std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.65%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --0.58%--operator()<std::span<double const>&> (inlined)
+               |          |          |          |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+               |          |          |          |          
+               |          |          |          |--3.47%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          |          |          
+               |          |          |          |--1.31%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          operator()<const std::vector<double>&> (inlined)
+               |          |          |          |          operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.24%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     operator() (inlined)
+               |          |          |          |          
+               |          |          |          |--0.93%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          |          |          |          
+               |          |          |           --0.85%--std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+               |          |          |          
+               |          |          |--3.71%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          |          
+               |          |           --0.72%--__fma_fma3
+               |          |          
+               |          |--22.31%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          |          
+               |          |          |--13.86%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          |          
+               |          |          |          |--4.94%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--2.55%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          |          
+               |          |          |          |          |           --1.09%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.66%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          |          
+               |          |          |           --1.53%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |                     |          
+               |          |          |                      --0.58%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          
+               |          |          |--4.96%--__ieee754_exp_fma
+               |          |          |          
+               |          |           --1.43%--exp@@GLIBC_2.29
+               |          |          
+               |           --5.04%--__ieee754_log_fma
+               |          
+               |--21.74%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          
+               |          |--14.44%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          
+               |          |          |--5.02%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |          |--2.41%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          
+               |          |          |          |           --0.81%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |           --1.54%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          
+               |          |           --2.07%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |                     |          
+               |          |                      --0.53%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          
+               |          |--4.24%--__ieee754_exp_fma
+               |          |          
+               |           --1.37%--exp@@GLIBC_2.29
+               |          
+               |--5.89%--__ieee754_log_fma
+               |          
+               |--5.51%--lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+               |          |          
+               |          |--1.28%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          
+               |           --1.03%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |                     operator()<const std::vector<double>&> (inlined)
+               |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |                     __invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     operator() (inlined)
+               |          
+               |--1.69%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          
+               |           --0.52%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          
+                --0.65%--__fma_fma3
+
+   100.00%     0.00%  serial   serial                [.] lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+            |
+            ---lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--63.21%--operator() (inlined)
+               |          |          
+               |          |--34.75%--std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          |          |          
+               |          |          |--29.83%--lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          
+               |          |          |          |--15.95%--lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+               |          |          |          |          |          
+               |          |          |          |          |--5.68%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.99%--std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--1.65%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --0.58%--operator()<std::span<double const>&> (inlined)
+               |          |          |          |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+               |          |          |          |          
+               |          |          |          |--3.47%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          |          |          
+               |          |          |          |--1.31%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          |          operator()<const std::vector<double>&> (inlined)
+               |          |          |          |          operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.24%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |          |                     operator() (inlined)
+               |          |          |          |          
+               |          |          |          |--0.93%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          |          |          |          
+               |          |          |           --0.85%--std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+               |          |          |          
+               |          |          |--3.71%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          |          
+               |          |           --0.72%--__fma_fma3
+               |          |          
+               |          |--22.31%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          |          
+               |          |          |--13.86%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          |          
+               |          |          |          |--4.94%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |          |--2.55%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          |          
+               |          |          |          |          |           --1.09%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          |          
+               |          |          |          |           --1.66%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          |          
+               |          |          |           --1.53%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |                     |          
+               |          |          |                      --0.58%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          
+               |          |          |--4.96%--__ieee754_exp_fma
+               |          |          |          
+               |          |           --1.43%--exp@@GLIBC_2.29
+               |          |          
+               |           --5.04%--__ieee754_log_fma
+               |          
+               |--21.74%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          
+               |          |--14.44%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          
+               |          |          |--5.02%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |          |--2.41%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          
+               |          |          |          |           --0.81%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |           --1.54%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          
+               |          |           --2.07%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |                     |          
+               |          |                      --0.53%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          
+               |          |--4.24%--__ieee754_exp_fma
+               |          |          
+               |           --1.37%--exp@@GLIBC_2.29
+               |          
+               |--5.89%--__ieee754_log_fma
+               |          
+               |--5.51%--lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+               |          |          
+               |          |--1.28%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          
+               |           --1.03%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |                     operator()<const std::vector<double>&> (inlined)
+               |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |                     __invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     operator() (inlined)
+               |          
+               |--1.69%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          
+               |           --0.52%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          
+                --0.65%--__fma_fma3
+
+    63.21%     0.00%  serial   serial                [.] operator() (inlined)
+            |
+            ---operator() (inlined)
+               |          
+               |--34.75%--std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          |          
+               |          |--29.83%--lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          
+               |          |          |--15.95%--lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+               |          |          |          |          
+               |          |          |          |--5.68%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+               |          |          |          |          
+               |          |          |          |--1.99%--std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+               |          |          |          |          
+               |          |          |          |--1.65%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+               |          |          |          |          
+               |          |          |           --0.58%--operator()<std::span<double const>&> (inlined)
+               |          |          |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+               |          |          |          
+               |          |          |--3.47%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          |          
+               |          |          |--1.31%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          |          operator()<const std::vector<double>&> (inlined)
+               |          |          |          operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          |          |          |          
+               |          |          |           --1.24%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |          |                     operator() (inlined)
+               |          |          |          
+               |          |          |--0.93%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          |          |          
+               |          |           --0.85%--std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+               |          |          
+               |          |--3.71%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          |          
+               |           --0.72%--__fma_fma3
+               |          
+               |--22.31%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          |          
+               |          |--13.86%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          |          |          
+               |          |          |--4.94%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |          |--2.55%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          |          |          
+               |          |          |          |           --1.09%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          |          |          
+               |          |          |           --1.66%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          |          |          
+               |          |           --1.53%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |                     |          
+               |          |                      --0.58%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          
+               |          |--4.96%--__ieee754_exp_fma
+               |          |          
+               |           --1.43%--exp@@GLIBC_2.29
+               |          
+                --5.04%--__ieee754_log_fma
+
+    44.05%    20.19%  serial   serial                [.] lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+            |          
+            |--23.85%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+            |          |          
+            |          |--11.77%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+            |          |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+            |          |          |          
+            |          |          |--8.17%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+            |          |          |          |          
+            |          |          |          |--4.97%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+            |          |          |          |          |          
+            |          |          |          |           --1.91%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+            |          |          |          |          
+            |          |          |           --3.20%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+            |          |          |          
+            |          |           --3.60%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+            |          |                     |          
+            |          |                      --1.11%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+            |          |          
+            |          |--9.20%--__ieee754_exp_fma
+            |          |          
+            |           --2.81%--exp@@GLIBC_2.29
+            |          
+             --20.19%--_start
+                       __libc_start_main@@GLIBC_2.34
+                       call_init (inlined)
+                       __libc_start_call_main
+                       main
+                       lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+                       |          
+                       |--10.10%--operator() (inlined)
+                       |          lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+                       |          |          
+                       |           --8.12%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+                       |                     double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+                       |                     |          
+                       |                      --0.73%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+                       |          
+                        --10.09%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+                                  |          
+                                   --8.41%--double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+                                             double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+                                             |          
+                                              --1.06%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+
+    34.75%     0.00%  serial   serial                [.] std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+            |
+            ---std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          
+               |--29.83%--lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          
+               |          |--15.95%--lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+               |          |          |          
+               |          |          |--5.68%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+               |          |          |          
+               |          |          |--1.99%--std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+               |          |          |          
+               |          |          |--1.65%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+               |          |          |          
+               |          |           --0.58%--operator()<std::span<double const>&> (inlined)
+               |          |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+               |          |          
+               |          |--3.47%--lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          |          
+               |          |--1.31%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          |          operator()<const std::vector<double>&> (inlined)
+               |          |          operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          |          |          
+               |          |           --1.24%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |          |                     operator() (inlined)
+               |          |          
+               |          |--0.93%--double const& std::max<double>(double const&, double const&) (inlined)
+               |          |          
+               |           --0.85%--std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+               |          
+               |--3.71%--lsm::Payoff(lsm::OptionParameters const&, double)
+               |          
+                --0.72%--__fma_fma3
+
+    29.83%     8.67%  serial   serial                [.] lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+            |          
+            |--21.16%--lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+            |          |          
+            |          |--15.95%--lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+            |          |          |          
+            |          |          |--5.68%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+            |          |          |          
+            |          |          |--1.99%--std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+            |          |          |          
+            |          |          |--1.65%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+            |          |          |          
+            |          |           --0.58%--operator()<std::span<double const>&> (inlined)
+            |          |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+            |          |          
+            |          |--3.47%--lsm::serial::internal::QuadraticModel::Predict(double) const
+            |          |          
+            |           --1.31%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+            |                     operator()<const std::vector<double>&> (inlined)
+            |                     operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+            |                     |          
+            |                      --1.24%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+            |                                __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+            |                                operator() (inlined)
+            |          
+             --8.67%--_start
+                       __libc_start_main@@GLIBC_2.34
+                       call_init (inlined)
+                       __libc_start_call_main
+                       main
+                       lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+                       operator() (inlined)
+                       std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+                       lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+                       |          
+                       |--0.93%--double const& std::max<double>(double const&, double const&) (inlined)
+                       |          
+                        --0.85%--std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+
+    28.30%     0.00%  serial   serial                [.] double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+            |
+            ---double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          
+               |--9.96%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          
+               |          |--4.97%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          
+               |          |           --1.91%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          
+               |           --3.20%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          
+                --3.60%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+                          |          
+                           --1.11%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+
+    28.30%     0.00%  serial   serial                [.] double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+            |
+            ---double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          
+               |--9.96%--std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          |          
+               |          |--4.97%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          |          
+               |          |           --1.91%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          |          
+               |           --3.20%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          
+                --3.60%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+                          |          
+                           --1.11%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+
+    15.95%    15.47%  serial   serial                [.] lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+            |          
+             --15.47%--_start
+                       __libc_start_main@@GLIBC_2.34
+                       call_init (inlined)
+                       __libc_start_call_main
+                       main
+                       lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+                       operator() (inlined)
+                       std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+                       lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+                       lsm::serial::internal::FitQuadratic[abi:cxx11](std::span<double const, 18446744073709551615ul>, std::span<double const, 18446744073709551615ul>)
+                       |          
+                       |--5.68%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+                       |          
+                       |--1.92%--std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+                       |          
+                       |--1.65%--double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+                       |          
+                        --0.58%--operator()<std::span<double const>&> (inlined)
+                                  operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+
+    10.92%    10.84%  serial   libm.so.6             [.] __ieee754_log_fma
+            |          
+             --10.84%--_start
+                       __libc_start_main@@GLIBC_2.34
+                       call_init (inlined)
+                       __libc_start_call_main
+                       main
+                       lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+                       |          
+                       |--5.89%--__ieee754_log_fma
+                       |          
+                        --4.95%--operator() (inlined)
+                                  __ieee754_log_fma
+
+     9.96%     0.00%  serial   serial                [.] std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+            |
+            ---std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          
+               |--4.97%--double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+               |          |          
+               |           --1.91%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+               |          
+                --3.20%--std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+
+     9.20%     9.20%  serial   libm.so.6             [.] __ieee754_exp_fma
+            |
+            ---_start
+               __libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--4.96%--operator() (inlined)
+               |          lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          __ieee754_exp_fma
+               |          
+                --4.24%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+                          __ieee754_exp_fma
+
+     9.15%     9.15%  serial   serial                [.] double std::generate_canonical<double, 53ul, std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&)
+            |
+            ---_start
+               __libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               |          
+                --8.93%--0x620e313ced88
+                          |          
+                          |--4.49%--0x620e313ce368
+                          |          0x620e313ce368
+                          |          0x620e313ce368
+                          |          |          
+                          |          |--2.41%--0x620e313ce368
+                          |          |          0x620e313cdb53
+                          |          |          |          
+                          |          |           --0.81%--0x620e313cdb17
+                          |          |          
+                          |           --2.07%--0x620e313cdb53
+                          |                     |          
+                          |                      --0.53%--0x620e313cdadc
+                          |          
+                           --4.23%--0x620e313ceac7
+                                     |          
+                                      --3.87%--0x620e313ce368
+                                                0x620e313ce368
+                                                0x620e313ce368
+                                                |          
+                                                |--2.41%--0x620e313ce368
+                                                |          0x620e313cdad5
+                                                |          |          
+                                                |           --1.02%--0x620e313cdad5
+                                                |          
+                                                 --1.46%--0x620e313cdb69
+                                                           |          
+                                                            --0.51%--0x620e313cdadc
+
+     5.68%     0.00%  serial   serial                [.] double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+            |
+            ---double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, double) (inlined)
+
+     5.51%     2.98%  serial   serial                [.] lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+            |          
+            |--2.98%--_start
+            |          __libc_start_main@@GLIBC_2.34
+            |          call_init (inlined)
+            |          __libc_start_call_main
+            |          main
+            |          lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+            |          lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+            |          
+             --2.53%--lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+                       |          
+                       |--1.28%--lsm::serial::internal::QuadraticModel::Predict(double) const
+                       |          
+                        --1.03%--lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+                                  operator()<const std::vector<double>&> (inlined)
+                                  operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+                                  __invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+                                  __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+                                  operator() (inlined)
+
+     5.39%     5.39%  serial   serial                [.] lsm::Payoff(lsm::OptionParameters const&, double)
+            |
+            ---_start
+               __libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--3.71%--operator() (inlined)
+               |          std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          lsm::Payoff(lsm::OptionParameters const&, double)
+               |          
+                --1.69%--lsm::Payoff(lsm::OptionParameters const&, double)
+                          |          
+                           --0.52%--double const& std::max<double>(double const&, double const&) (inlined)
+
+     5.39%     5.39%  serial   serial                [.] lsm::serial::internal::QuadraticModel::Predict(double) const
+            |
+            ---_start
+               __libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--3.97%--operator() (inlined)
+               |          std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          |          
+               |           --3.47%--lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |                     lsm::serial::internal::QuadraticModel::Predict(double) const
+               |          
+                --1.28%--lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+                          lsm::serial::internal::QuadraticModel::Predict(double) const
+
+     3.20%     3.20%  serial   serial                [.] std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+            |
+            ---_start
+               __libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--1.66%--operator() (inlined)
+               |          lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+               |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+               |          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+               |          std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+               |          std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+               |          
+                --1.54%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+                          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&) (inlined)
+                          double std::normal_distribution<double>::operator()<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul> >(std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>&, std::normal_distribution<double>::param_type const&) (inlined)
+                          std::__detail::_Adaptor<std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>, double>::operator()() (inlined)
+                          std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::_M_gen_rand()
+
+     3.02%     3.02%  serial   libm.so.6             [.] exp@@GLIBC_2.29
+            |          
+             --3.02%--_start
+                       __libc_start_main@@GLIBC_2.34
+                       call_init (inlined)
+                       __libc_start_call_main
+                       main
+                       lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+                       |          
+                       |--1.58%--operator() (inlined)
+                       |          |          
+                       |           --1.43%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+                       |                     exp@@GLIBC_2.29
+                       |          
+                        --1.37%--lsm::serial::SimulatePaths[abi:cxx11](lsm::OptionParameters const&, unsigned long, unsigned long, unsigned long)
+                                  exp@@GLIBC_2.29
+
+     3.02%     0.00%  serial   serial                [.] std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+            |
+            ---std::mersenne_twister_engine<unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul>::operator()() (inlined)
+
+     2.34%     2.34%  serial   serial                [.] lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+            |
+            ---_start
+               __libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--1.31%--operator() (inlined)
+               |          std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          lsm::serial::TrainExercisePolicy[abi:cxx11](lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+               |          operator()<const std::vector<double>&> (inlined)
+               |          operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          |          
+               |           --1.24%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               |                     operator() (inlined)
+               |          
+                --1.03%--lsm::serial::EvaluatePolicy[abi:cxx11](lsm::serial::ExercisePolicy const&, lsm::serial::PathMatrix const&)
+                          lsm::serial::(anonymous namespace)::ValidatePaths(lsm::OptionParameters const&, lsm::serial::PathMatrix const&)
+                          operator()<const std::vector<double>&> (inlined)
+                          operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+                          __invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+                          __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+                          operator() (inlined)
+
+     2.34%     0.00%  serial   serial                [.] operator()<const std::vector<double>&> (inlined)
+            |
+            ---operator()<const std::vector<double>&> (inlined)
+               operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          
+                --2.27%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+                          __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+                          operator() (inlined)
+                          |          
+                           --0.51%--std::isfinite(double) (inlined)
+
+     2.34%     0.00%  serial   serial                [.] operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+            |
+            ---operator()<__gnu_cxx::__normal_iterator<double const*, std::vector<double> >, __gnu_cxx::__normal_iterator<double const*, std::vector<double> >, std::identity, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)> > (inlined)
+               |          
+                --2.27%--__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+                          __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+                          operator() (inlined)
+                          |          
+                           --0.51%--std::isfinite(double) (inlined)
+
+     2.27%     0.00%  serial   serial                [.] __invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+            |
+            ---__invoke<lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               operator() (inlined)
+               |          
+                --0.51%--std::isfinite(double) (inlined)
+
+     2.27%     0.00%  serial   serial                [.] __invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+            |
+            ---__invoke_impl<bool, lsm::serial::(anonymous namespace)::ValidatePaths(const lsm::OptionParameters&, const lsm::serial::PathMatrix&)::<lambda(double)>&, double const&> (inlined)
+               operator() (inlined)
+               |          
+                --0.51%--std::isfinite(double) (inlined)
+
+     2.27%     0.00%  serial   serial                [.] operator() (inlined)
+            |
+            ---operator() (inlined)
+               |          
+                --0.51%--std::isfinite(double) (inlined)
+
+     2.01%     2.01%  serial   libm.so.6             [.] __fma_fma3
+            |
+            ---_start
+               __libc_start_main@@GLIBC_2.34
+               call_init (inlined)
+               __libc_start_call_main
+               main
+               lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+               |          
+               |--1.15%--operator() (inlined)
+               |          std::expected<lsm::serial::PathMatrix, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~expected() (inlined)
+               |          |          
+               |           --0.72%--__fma_fma3
+               |          
+                --0.65%--__fma_fma3
+
+     1.99%     0.00%  serial   serial                [.] std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+            |
+            ---std::ranges::min_max_result<std::__detail::__iter_traits::value_type> std::ranges::__minmax_fn::operator()<std::span<double const, 18446744073709551615ul>&, std::identity, std::ranges::less>(std::span<double const, 18446744073709551615ul>&, std::ranges::less, std::identity) const (inlined)
+
+     1.65%     0.00%  serial   serial                [.] double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+            |
+            ---double std::inner_product<__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double>(__gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double*, std::vector<double, std::allocator<double> > >, __gnu_cxx::__normal_iterator<double const*, std::span<double const, 18446744073709551615ul> >, double) (inlined)
+
+     1.17%     0.94%  serial   libc.so.6             [.] __memset_avx2_unaligned_erms
+            |          
+             --0.94%--_start
+                       __libc_start_main@@GLIBC_2.34
+                       call_init (inlined)
+                       __libc_start_call_main
+                       main
+                       lsm::serial::PriceAmericanOption[abi:cxx11](lsm::OptionParameters const&, lsm::serial::SimulationConfig const&)
+                       |          
+                        --0.65%--operator() (inlined)
+
+     0.93%     0.00%  serial   serial                [.] double const& std::max<double>(double const&, double const&) (inlined)
+            |
+            ---double const& std::max<double>(double const&, double const&) (inlined)
+
+     0.85%     0.00%  serial   serial                [.] std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+            |
+            ---std::vector<double, std::allocator<double> >::push_back(double const&) (inlined)
+
+     0.80%     0.00%  serial   serial                [.] double const& std::max<double>(double const&, double const&) (inlined)
+            |
+            ---double const& std::max<double>(double const&, double const&) (inlined)
+
+     0.58%     0.00%  serial   serial                [.] operator()<std::span<double const>&> (inlined)
+            |
+            ---operator()<std::span<double const>&> (inlined)
+               operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+
+     0.58%     0.00%  serial   serial                [.] operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+            |
+            ---operator()<__gnu_cxx::__normal_iterator<double const*, std::span<double const> >, __gnu_cxx::__normal_iterator<double const*, std::span<double const> >, std::identity, lsm::serial::internal::FitQuadratic(std::span<double const>, std::span<double const>)::<lambda(double)> > (inlined)
+
+     0.51%     0.00%  serial   serial                [.] std::isfinite(double) (inlined)
+            |
+            ---std::isfinite(double) (inlined)
+
+     0.41%     0.00%  serial   serial                [.] std::vector<double, std::allocator<double> >::operator[](unsigned long) (inlined)
+     0.36%     0.36%  serial   serial                [.] exp@plt
+     0.36%     0.00%  serial   serial                [.] _fini (inlined)
+     0.29%     0.00%  serial   libm.so.6             [.] top12 (inlined)
+     0.29%     0.00%  serial   serial                [.] double const& std::max<double>(double const&, double const&) (inlined)
+     0.22%     0.22%  serial   serial                [.] log@plt
+     0.22%     0.00%  serial   serial                [.] _fini (inlined)
+     0.15%     0.00%  serial   serial                [.] Add (inlined)
+     0.15%     0.15%  serial   libm.so.6             [.] __log_finite@GLIBC_2.15@plt
+     0.13%     0.13%  serial   [unknown]             [k] 0xffffffffb0a00b90
+     0.12%     0.12%  serial   [unknown]             [k] 0xffffffffb209689e
+     0.07%     0.00%  serial   serial                [.] std::isfinite(double) (inlined)
+     0.07%     0.07%  serial   libm.so.6             [.] __exp_finite@GLIBC_2.15@plt
+     0.07%     0.07%  serial   [unknown]             [k] 0xffffffffb0a00ef0
+     0.06%     0.00%  serial   [unknown]             [.] 0xffffffffb0a00bb7
+     0.06%     0.00%  serial   [unknown]             [.] 0xffffffffb209af01
+     0.06%     0.06%  serial   [unknown]             [k] 0xffffffffb0d60e29
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] _dl_start_user
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] _dl_start
+     0.00%     0.00%  serial   [unknown]             [k] 0xffffffffb2092a88
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] _dl_sysdep_start
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] dl_main
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] rtld_timer_accum (inlined)
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] rtld_timer_stop (inlined)
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] _dl_map_object_deps
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] _dl_catch_exception
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] set_catch (inlined)
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] openaux
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] _dl_map_object
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] fstat64
+     0.00%     0.00%  serial   [unknown]             [.] 0xffffffffb0a0012b
+     0.00%     0.00%  serial   [unknown]             [k] 0xffffffffb209aeaf
+     0.00%     0.00%  serial   [unknown]             [k] 0xffffffffb0e8ab64
+     0.00%     0.00%  serial   [unknown]             [.] 0xffffffffb0d60f4c
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] elf_get_dynamic_info (inlined)
+     0.00%     0.00%  serial   ld-linux-x86-64.so.2  [.] _start
+     0.00%     0.00%  serial   libm.so.6             [.] asuint64 (inlined)
+     0.00%     0.00%  serial   [unknown]             [k] 0xffffffffb0a00f30
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#
