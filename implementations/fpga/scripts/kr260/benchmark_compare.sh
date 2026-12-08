@@ -60,6 +60,8 @@ case "${PRESET}" in
         STEPS=50
         ITERS=2
         WARMUP=1
+        FIT_SAMPLES=37500
+        FIT_CALLS=49
         ;;
     medium)
         TRAIN_PATHS=250000
@@ -67,6 +69,8 @@ case "${PRESET}" in
         STEPS=100
         ITERS=2
         WARMUP=0
+        FIT_SAMPLES=187500
+        FIT_CALLS=99
         ;;
     large)
         # ~2.38 GiB Peak RSS (near-limit stress test on 4 GB KR260 with 0B swap).
@@ -75,6 +79,8 @@ case "${PRESET}" in
         STEPS=150
         ITERS=1
         WARMUP=0
+        FIT_SAMPLES=1500000
+        FIT_CALLS=149
         ;;
     *)
         echo "[ERR] Invalid preset '${PRESET}'. Use quick, medium, or large." >&2
@@ -157,8 +163,6 @@ FPGA_JSON="$(run_measured "${USE_SUDO_FPGA}" "${TMP_FPGA_TIME}" "${FPGA_BIN}" "$
 
 FIT_BENCH_JSON=""
 if [[ -x "${FIT_BENCH_BIN}" ]]; then
-    FIT_SAMPLES=$((TRAIN_PATHS / 2))
-    FIT_CALLS=$((STEPS > 1 ? STEPS - 1 : 1))
     echo "[BENCH] Running isolated FitQuadratic benchmark (samples=${FIT_SAMPLES}, calls=${FIT_CALLS})..."
     if [[ "${USE_SUDO_FPGA}" -eq 1 ]]; then
         FIT_BENCH_JSON="$(sudo "${FIT_BENCH_BIN}" "${FPGA_MODE_ARGS[@]}" --samples "${FIT_SAMPLES}" --calls "${FIT_CALLS}")"
