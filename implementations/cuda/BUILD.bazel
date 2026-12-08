@@ -1,11 +1,6 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_cuda//cuda:defs.bzl", "cuda_library")
 
-# Only the continuation-value regression runs on the GPU. Every other source is
-# compiled from implementations/serial, so this binary differs from the serial
-# one only in FitQuadratic. GPU targets are manual: build them explicitly with
-# --config=cuda on a machine with a CUDA toolkit.
-
 cuda_library(
     name = "regression_kernels",
     srcs = ["regression.cu"],
@@ -13,7 +8,6 @@ cuda_library(
     tags = ["manual"],
 )
 
-# Replaces //implementations/serial:regression behind the same header.
 cc_library(
     name = "regression",
     srcs = ["regression.cc"],

@@ -8,38 +8,28 @@
 #include <cstddef>
 #include <string>
 
-// Mirrors implementations/serial/regression.cc step for step: every O(n) loop
-// becomes a kernel, and the 3x3 bookkeeping stays in device memory so the host
-// synchronizes once per fit. Sums use a fixed launch shape and a fixed
-// reduction tree, so repeated fits of the same data are bitwise reproducible.
-// Results agree with the serial fit up to summation order.
-
-// Returns a description of the failing CUDA call from the enclosing function.
-#define LSM_CUDA_TRY(expression)                                                     \
-    do {                                                                             \
+#define LSM_CUDA_TRY(expression)                                                      \
+    do {                                                                              \
         if (const cudaError_t lsm_status = (expression); lsm_status != cudaSuccess) { \
-            return std::string(#expression ": ") + cudaGetErrorString(lsm_status);   \
-        }                                                                            \
+            return std::string(#expression ": ") + cudaGetErrorString(lsm_status);    \
+        }                                                                             \
     } while (0)
 
 namespace lsm::cuda {
 namespace {
 
-// Partial sums from at most kMaxBlocks blocks are finished by one block of
-// kThreads threads, so the two must match.
 constexpr int kThreads = 256;
 constexpr int kMaxBlocks = kThreads;
 
-// Device-resident scalars shared by consecutive kernels.
 struct FitState {
     double center;
     double scale;
     double threshold;
     double r[3][3];
     double rhs[3];
-    double scalar;  // Latest projection or norm, consumed by the next kernel.
+    double scalar;
     int degree;
-    int stopped;  // Set once a column is numerically dependent; later kernels exit.
+    int stopped;
     int nonfinite;
 };
 
@@ -51,7 +41,6 @@ __device__ std::size_t GridStride() {
     return static_cast<std::size_t>(gridDim.x) * blockDim.x;
 }
 
-// Tree sum over one block. Every thread must call it; thread 0 gets the total.
 __device__ double BlockSum(double value) {
     __shared__ double shared[kThreads];
     shared[threadIdx.x] = value;
@@ -68,12 +57,10 @@ __device__ double BlockSum(double value) {
     return shared[0];
 }
 
-// Sum of the partials written by DotPartials, in a fixed order.
 __device__ double FinishSum(const double* partial_sums, int partial_count) {
     return BlockSum(threadIdx.x < partial_count ? partial_sums[threadIdx.x] : 0.0);
 }
 
-// libstdc++'s std::midpoint for doubles, so centers match the serial fit.
 __device__ double Midpoint(double a, double b) {
     constexpr double kLow = DBL_MIN * 2.0;
     constexpr double kHigh = DBL_MAX / 2.0;
@@ -140,7 +127,6 @@ __global__ void MinMaxPartials(const double* stock_prices, const double* targets
     }
 }
 
-// One thread: combines the partials and initializes the fit state.
 __global__ void FinishMinMax(const double* partial_min, const double* partial_max,
                              const int* partial_nonfinite, int partial_count, std::size_t count,
                              FitState* state) {
@@ -206,8 +192,6 @@ __global__ void DotPartials(const double* a, const double* b, std::size_t count,
     }
 }
 
-// One block: r[previous][column] accumulates the projection, as in the serial
-// reorthogonalization.
 __global__ void FinishProjection(const double* partial_sums, int partial_count, int previous,
                                  int column, FitState* state) {
     if (state->stopped) {
@@ -230,13 +214,11 @@ __global__ void SubtractProjection(const double* basis, std::size_t count, const
 
     const double projection = state->scalar;
 
-    // Separate rounding, without contraction to fma, matches the serial update.
     for (std::size_t i = FirstIndex(); i < count; i += GridStride()) {
         values[i] = __dsub_rn(values[i], __dmul_rn(projection, basis[i]));
     }
 }
 
-// One block: stops the fit when the column is numerically dependent.
 __global__ void FinishNorm(const double* partial_sums, int partial_count, int column,
                            FitState* state) {
     if (state->stopped) {
@@ -270,7 +252,6 @@ __global__ void Normalize(std::size_t count, const FitState* state, double* valu
     }
 }
 
-// One block: rhs[column] = q_column . targets; the column is accepted.
 __global__ void FinishRhs(const double* partial_sums, int partial_count, int column,
                           FitState* state) {
     if (state->stopped) {
@@ -285,14 +266,11 @@ __global__ void FinishRhs(const double* partial_sums, int partial_count, int col
     }
 }
 
-// Device buffers reused across fits and grown on demand. Intentionally never
-// freed: process exit releases them, avoiding CUDA calls during static
-// destruction.
 struct Workspace {
     std::size_t capacity = 0;
     double* stock_prices = nullptr;
     double* targets = nullptr;
-    double* columns = nullptr;  // Three columns of length capacity.
+    double* columns = nullptr;
     double* partial_a = nullptr;
     double* partial_b = nullptr;
     int* partial_flags = nullptr;
@@ -356,7 +334,6 @@ std::string FactorOnDevice(const double* stock_prices, const double* targets, st
         double* values = workspace.columns + column * count;
         BuildColumn<<<blocks, kThreads>>>(workspace.stock_prices, count, column, state, values);
 
-        // A second pass restores orthogonality for nearly dependent columns.
         for (int pass = 0; pass < 2; ++pass) {
             for (int previous = 0; previous < column; ++previous) {
                 const double* basis = workspace.columns + previous * count;
@@ -376,7 +353,6 @@ std::string FactorOnDevice(const double* stock_prices, const double* targets, st
 
     LSM_CUDA_TRY(cudaGetLastError());
 
-    // Synchronizes with all launches above.
     FitState result;
     LSM_CUDA_TRY(cudaMemcpy(&result, state, sizeof(FitState), cudaMemcpyDeviceToHost));
 

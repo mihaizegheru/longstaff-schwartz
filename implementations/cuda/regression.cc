@@ -1,7 +1,3 @@
-// GPU implementation of the serial regression interface. Linked into the CUDA
-// binary in place of implementations/serial/regression.cc: the QR factorization
-// runs on the device, and the 3x3 back-substitution stays on the host.
-
 #include "implementations/serial/regression.h"
 
 #include <algorithm>
@@ -11,8 +7,6 @@
 
 namespace lsm::serial::internal {
 
-// Same evaluation as the serial model, which cannot be linked alongside this
-// file because its translation unit also defines FitQuadratic.
 double QuadraticModel::Predict(double stock_price) const {
     const double z = (stock_price - center) / scale;
     return std::fma(std::fma(coefficients[2], z, coefficients[1]), z, coefficients[0]);
