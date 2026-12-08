@@ -1,5 +1,3 @@
-#include "implementations/cuda/regression.cuh"
-
 #include <cuda_runtime.h>
 #include <math_constants.h>
 
@@ -8,6 +6,8 @@
 #include <cstddef>
 #include <cstring>
 #include <string>
+
+#include "implementations/cuda/regression.cuh"
 
 #define LSM_CUDA_TRY(expression)                                                      \
     do {                                                                              \
@@ -101,8 +101,10 @@ __device__ Extremes BlockExtremes(Extremes value) {
 
     for (int stride = kThreads / 2; stride > 0; stride /= 2) {
         if (threadIdx.x < stride) {
-            shared_min[threadIdx.x] = fmin(shared_min[threadIdx.x], shared_min[threadIdx.x + stride]);
-            shared_max[threadIdx.x] = fmax(shared_max[threadIdx.x], shared_max[threadIdx.x + stride]);
+            shared_min[threadIdx.x] =
+                fmin(shared_min[threadIdx.x], shared_min[threadIdx.x + stride]);
+            shared_max[threadIdx.x] =
+                fmax(shared_max[threadIdx.x], shared_max[threadIdx.x + stride]);
             shared_nonfinite[threadIdx.x] |= shared_nonfinite[threadIdx.x + stride];
         }
 
@@ -112,9 +114,8 @@ __device__ Extremes BlockExtremes(Extremes value) {
     return {shared_min[0], shared_max[0], shared_nonfinite[0]};
 }
 
-__global__ void MinMaxPartials(const double* stock_prices, const double* targets,
-                               std::size_t count, double* partial_min, double* partial_max,
-                               int* partial_nonfinite) {
+__global__ void MinMaxPartials(const double* stock_prices, const double* targets, std::size_t count,
+                               double* partial_min, double* partial_max, int* partial_nonfinite) {
     Extremes local = {CUDART_INF, -CUDART_INF, 0};
 
     for (std::size_t i = FirstIndex(); i < count; i += GridStride()) {
@@ -348,16 +349,16 @@ std::string FactorOnDevice(const double* stock_prices, const double* targets, st
     LSM_CUDA_TRY(cudaMemcpyAsync(workspace.targets, workspace.pinned_targets, bytes,
                                  cudaMemcpyHostToDevice));
 
-    const int blocks = static_cast<int>(
-        std::min<std::size_t>(kMaxBlocks, (count + kThreads - 1) / kThreads));
+    const int blocks =
+        static_cast<int>(std::min<std::size_t>(kMaxBlocks, (count + kThreads - 1) / kThreads));
     FitState* state = workspace.state;
     double* const partial_sums = workspace.partial_a;
 
     MinMaxPartials<<<blocks, kThreads>>>(workspace.stock_prices, workspace.targets, count,
                                          workspace.partial_a, workspace.partial_b,
                                          workspace.partial_flags);
-    FinishMinMax<<<1, kThreads>>>(workspace.partial_a, workspace.partial_b,
-                                  workspace.partial_flags, blocks, count, state);
+    FinishMinMax<<<1, kThreads>>>(workspace.partial_a, workspace.partial_b, workspace.partial_flags,
+                                  blocks, count, state);
 
     const int column_count = static_cast<int>(std::min<std::size_t>(3, count));
 

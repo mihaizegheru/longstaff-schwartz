@@ -20,8 +20,8 @@ std::expected<QuadraticModel, std::string> FitQuadratic(std::span<const double> 
 
     cuda::QrFactorization factorization;
 
-    if (auto error = cuda::FactorOnDevice(stock_prices.data(), targets.data(),
-                                          stock_prices.size(), factorization);
+    if (auto error = cuda::FactorOnDevice(stock_prices.data(), targets.data(), stock_prices.size(),
+                                          factorization);
         !error.empty()) {
         return std::unexpected("CUDA regression failed: " + error);
     }
@@ -45,9 +45,8 @@ std::expected<QuadraticModel, std::string> FitQuadratic(std::span<const double> 
         model.coefficients[row] = value / factorization.r[row][row];
     }
 
-    if (!std::ranges::all_of(model.coefficients, [](double value) {
-            return std::isfinite(value);
-        })) {
+    if (!std::ranges::all_of(model.coefficients,
+                             [](double value) { return std::isfinite(value); })) {
         return std::unexpected("regression coefficients overflowed");
     }
 
