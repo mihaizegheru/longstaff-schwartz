@@ -236,15 +236,31 @@ for key in (
 if fit_bench_data is not None:
     print("---- Isolated FitQuadratic (CPU vs. FPGA) ----")
     print(f"  Samples x Calls       : {fit_bench_data['samples']} x {fit_bench_data['calls']}")
-    print(f"  Serial FitQuadratic   : {fit_bench_data['serial_fit_ms']:10.2f} ms")
-    print(
-        f"  FPGA PL Kernel Only   : {fit_bench_data['kernel_ms']:10.2f} ms"
-        f"  ({fit_bench_data['pure_kernel_speedup']:.2f}x)"
-    )
-    print(
-        f"  FPGA Total (w/ Sync)  : {fit_bench_data['fpga_fit_total_ms']:10.2f} ms"
-        f"  ({fit_bench_data['with_sync_speedup']:.2f}x)"
-    )
+    print(f"  Serial (MGS QR, CPU)  : {fit_bench_data['serial_fit_ms']:10.2f} ms")
+    if "cpu_ldlt_ms" in fit_bench_data:
+        print(
+            f"  Same-Algo (LDLT, CPU) : {fit_bench_data['cpu_ldlt_ms']:10.2f} ms"
+            f"  ({fit_bench_data['algo_cpu_speedup']:.2f}x vs serial)"
+        )
+        print(
+            f"  FPGA PL Kernel Only   : {fit_bench_data['kernel_ms']:10.2f} ms"
+            f"  ({fit_bench_data['pure_kernel_speedup']:.2f}x vs serial"
+            f" | {fit_bench_data['hw_only_speedup']:.2f}x vs same-algo CPU)"
+        )
+        print(
+            f"  FPGA Total (w/ Sync)  : {fit_bench_data['fpga_fit_total_ms']:10.2f} ms"
+            f"  ({fit_bench_data['with_sync_speedup']:.2f}x vs serial"
+            f" | {fit_bench_data['hw_with_sync_speedup']:.2f}x vs same-algo CPU)"
+        )
+    else:
+        print(
+            f"  FPGA PL Kernel Only   : {fit_bench_data['kernel_ms']:10.2f} ms"
+            f"  ({fit_bench_data['pure_kernel_speedup']:.2f}x)"
+        )
+        print(
+            f"  FPGA Total (w/ Sync)  : {fit_bench_data['fpga_fit_total_ms']:10.2f} ms"
+            f"  ({fit_bench_data['with_sync_speedup']:.2f}x)"
+        )
     print(f"  Max Coeff |Diff|      : {fit_bench_data['max_coeff_diff']:.3e}")
 print(f"Saved JSON      : {out_path}")
 print("============================================================\n")

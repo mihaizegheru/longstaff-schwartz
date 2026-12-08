@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+#include "implementations/fpga/hls/fit_quadratic_kernel.h"
 #include "implementations/fpga/xrt_regression.h"
 #include "implementations/serial/regression.h"
 
@@ -76,10 +77,20 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    // Warm up both paths once so page faults / instruction caches are settled.
+    std::vector<lsm::fpga::Real> x_cpu(stock_prices.begin(), stock_prices.end());
+    std::vector<lsm::fpga::Real> y_cpu(targets.begin(), targets.end());
+    const std::uint32_t count_u32 = static_cast<std::uint32_t>(samples);
+
+    // Warm up all three paths once so page faults / instruction caches are settled.
     auto serial_warm = lsm::serial::internal::FitQuadratic(stock_prices, targets);
     if (!serial_warm) {
         std::cerr << "fit_bench: serial warmup failed: " << serial_warm.error() << '\n';
+        return EXIT_FAILURE;
+    }
+    lsm::fpga::QuadraticModelData cpu_ldlt_warm = {};
+    FitQuadraticKernel(x_cpu.data(), y_cpu.data(), &cpu_ldlt_warm, count_u32);
+    if (cpu_ldlt_warm.valid == 0) {
+        std::cerr << "fit_bench: cpu_ldlt warmup failed\n";
         return EXIT_FAILURE;
     }
     auto fpga_warm = fitter->Fit(stock_prices, targets);
@@ -100,6 +111,17 @@ int main(int argc, char* argv[]) {
         serial_model = *res;
     }
     const double serial_fit_ms = ElapsedMs(s_t0, Clock::now());
+
+    lsm::fpga::QuadraticModelData cpu_ldlt_model = {};
+    const auto c_t0 = Clock::now();
+    for (std::size_t c = 0; c < calls; ++c) {
+        FitQuadraticKernel(x_cpu.data(), y_cpu.data(), &cpu_ldlt_model, count_u32);
+    }
+    const double cpu_ldlt_ms = ElapsedMs(c_t0, Clock::now());
+    if (cpu_ldlt_model.valid == 0) {
+        std::cerr << "fit_bench: cpu_ldlt fit failed\n";
+        return EXIT_FAILURE;
+    }
 
     lsm::fpga::QuadraticModelData fpga_model = {};
     const auto f_t0 = Clock::now();
@@ -127,17 +149,25 @@ int main(int argc, char* argv[]) {
     const double pure_kernel_speedup = kernel_ms > 0.0 ? serial_fit_ms / kernel_ms : 0.0;
     const double with_sync_speedup =
         fpga_fit_total_ms > 0.0 ? serial_fit_ms / fpga_fit_total_ms : 0.0;
+    const double algo_cpu_speedup = cpu_ldlt_ms > 0.0 ? serial_fit_ms / cpu_ldlt_ms : 0.0;
+    const double hw_only_speedup = kernel_ms > 0.0 ? cpu_ldlt_ms / kernel_ms : 0.0;
+    const double hw_with_sync_speedup =
+        fpga_fit_total_ms > 0.0 ? cpu_ldlt_ms / fpga_fit_total_ms : 0.0;
 
     const char* mode_str =
         config.emulate_on_cpu ? "cpu_emulation" : (config.use_mmio ? "mmio" : "xrt");
 
     std::cout << std::setprecision(12) << "{\"samples\":" << samples << ",\"calls\":" << calls
               << ",\"mode\":\"" << mode_str << "\",\"serial_fit_ms\":" << serial_fit_ms
+              << ",\"cpu_ldlt_ms\":" << cpu_ldlt_ms
               << ",\"fpga_fit_total_ms\":" << fpga_fit_total_ms << ",\"kernel_ms\":" << kernel_ms
               << ",\"sync_to_device_ms\":" << sync_to_device_ms
               << ",\"sync_from_device_ms\":" << sync_from_device_ms
               << ",\"pure_kernel_speedup\":" << pure_kernel_speedup
               << ",\"with_sync_speedup\":" << with_sync_speedup
+              << ",\"algo_cpu_speedup\":" << algo_cpu_speedup
+              << ",\"hw_only_speedup\":" << hw_only_speedup
+              << ",\"hw_with_sync_speedup\":" << hw_with_sync_speedup
               << ",\"max_coeff_diff\":" << max_coeff_diff << "}\n";
 
     return EXIT_SUCCESS;
