@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs lsm_serial and lsm_fpga back-to-back on identical parameters, checks
 # numerical agreement, measures peak RSS, and prints a side-by-side timing &
-# speedup comparison table (plus saves raw JSON under results/).
+# speedup comparison table (plus saves raw JSON under results/). In mmio or
+# xrt mode, lsm_fpga --emulate also runs as a same-algorithm CPU baseline.
 #
 # Usage:
 #   ./benchmark_compare.sh [--preset quick|medium|large] [--xclbin PATH]
@@ -132,7 +133,8 @@ mkdir -p "${RESULTS_DIR}"
 STAMP="$(date +%Y%m%d_%H%M%S)"
 TMP_SERIAL_TIME="$(mktemp -p "${RESULTS_DIR}" .time_serial.XXXXXX)"
 TMP_FPGA_TIME="$(mktemp -p "${RESULTS_DIR}" .time_fpga.XXXXXX)"
-trap 'rm -f "${TMP_SERIAL_TIME}" "${TMP_FPGA_TIME}"' EXIT
+TMP_EMU_TIME="$(mktemp -p "${RESULTS_DIR}" .time_emu.XXXXXX)"
+trap 'rm -f "${TMP_SERIAL_TIME}" "${TMP_FPGA_TIME}" "${TMP_EMU_TIME}"' EXIT
 
 run_measured() {
     local use_sudo="$1"
@@ -161,6 +163,12 @@ SERIAL_JSON="$(run_measured 0 "${TMP_SERIAL_TIME}" "${SERIAL_BIN}" "${COMMON_ARG
 echo "[BENCH] Running FPGA backend (${FPGA_MODE_ARGS[*]})..."
 FPGA_JSON="$(run_measured "${USE_SUDO_FPGA}" "${TMP_FPGA_TIME}" "${FPGA_BIN}" "${FPGA_MODE_ARGS[@]}" "${COMMON_ARGS[@]}")"
 
+EMU_JSON=""
+if [[ "${FPGA_MODE_ARGS[0]}" != "--emulate" ]]; then
+    echo "[BENCH] Running FPGA backend on CPU (--emulate)..."
+    EMU_JSON="$(run_measured 0 "${TMP_EMU_TIME}" "${FPGA_BIN}" --emulate "${COMMON_ARGS[@]}")"
+fi
+
 FIT_BENCH_JSON=""
 if [[ -x "${FIT_BENCH_BIN}" ]]; then
     echo "[BENCH] Running isolated FitQuadratic benchmark (samples=${FIT_SAMPLES}, calls=${FIT_CALLS})..."
@@ -173,7 +181,7 @@ fi
 
 OUT_FILE="${RESULTS_DIR}/kr260_compare_${PRESET}_${STAMP}.json"
 
-python3 - "${SERIAL_JSON}" "${FPGA_JSON}" "${TMP_SERIAL_TIME}" "${TMP_FPGA_TIME}" "${OUT_FILE}" "${FIT_BENCH_JSON}" <<'PY'
+python3 - "${SERIAL_JSON}" "${FPGA_JSON}" "${TMP_SERIAL_TIME}" "${TMP_FPGA_TIME}" "${OUT_FILE}" "${FIT_BENCH_JSON}" "${EMU_JSON}" "${TMP_EMU_TIME}" <<'PY'
 import json
 import re
 import sys
@@ -182,6 +190,8 @@ serial_data = json.loads(sys.argv[1])
 fpga_data = json.loads(sys.argv[2])
 serial_time_path, fpga_time_path, out_path = sys.argv[3], sys.argv[4], sys.argv[5]
 fit_bench_data = json.loads(sys.argv[6]) if len(sys.argv) > 6 and sys.argv[6].strip() else None
+emu_data = json.loads(sys.argv[7]) if len(sys.argv) > 7 and sys.argv[7].strip() else None
+emu_time_path = sys.argv[8] if len(sys.argv) > 8 else None
 
 def parse_rss_mib(path):
     with open(path, "r", encoding="utf-8", errors="ignore") as f:
@@ -191,6 +201,7 @@ def parse_rss_mib(path):
 
 serial_rss = parse_rss_mib(serial_time_path)
 fpga_rss = parse_rss_mib(fpga_time_path)
+emu_rss = parse_rss_mib(emu_time_path) if emu_data is not None else None
 
 price_diff = abs(serial_data["price"] - fpga_data["price"])
 speedup = serial_data["mean_ms"] / fpga_data["mean_ms"] if fpga_data["mean_ms"] > 0 else 0.0
@@ -205,6 +216,18 @@ summary = {
         "fpga_peak_rss_mib": fpga_rss,
     },
 }
+if emu_data is not None:
+    summary["emulate"] = emu_data
+    summary["comparison"].update({
+        "emulate_price_abs_diff": abs(serial_data["price"] - emu_data["price"]),
+        "emulate_vs_serial_speedup": serial_data["mean_ms"] / emu_data["mean_ms"]
+        if emu_data["mean_ms"] > 0 else 0.0,
+        "fpga_vs_emulate_speedup": emu_data["mean_ms"] / fpga_data["mean_ms"]
+        if fpga_data["mean_ms"] > 0 else 0.0,
+        "fpga_vs_emulate_train_speedup": emu_data["train_ms"] / fpga_data["train_ms"]
+        if fpga_data["train_ms"] > 0 else 0.0,
+        "emulate_peak_rss_mib": emu_rss,
+    })
 if fit_bench_data is not None:
     summary["isolated_fit"] = fit_bench_data
 
@@ -221,8 +244,19 @@ print(f"FPGA Mean       : {fpga_data['mean_ms']:.2f} ms  (min={fpga_data['min_ms
 print(f"End-to-End Speed: {speedup:.2f}x")
 if serial_rss is not None and fpga_rss is not None:
     print(f"Peak RSS        : serial={serial_rss:.1f} MiB | fpga={fpga_rss:.1f} MiB")
-print("---- FPGA Stage Breakdown (mean ms) ----")
-for key in (
+if emu_data is not None:
+    cmp = summary["comparison"]
+    print("---- Same-Algo CPU (--emulate) ----")
+    print(f"Emulate Price   : {emu_data['price']:.10f}  (|diff| vs serial={cmp['emulate_price_abs_diff']:.3e})")
+    print(
+        f"Emulate Mean    : {emu_data['mean_ms']:.2f} ms  (min={emu_data['min_ms']:.2f} ms,"
+        f" {cmp['emulate_vs_serial_speedup']:.2f}x vs serial)"
+    )
+    print(f"FPGA vs Emulate : {cmp['fpga_vs_emulate_speedup']:.2f}x end-to-end"
+          f" | {cmp['fpga_vs_emulate_train_speedup']:.2f}x train_ms")
+    if emu_rss is not None:
+        print(f"Emulate RSS     : {emu_rss:.1f} MiB")
+stage_keys = (
     "simulate_train_ms",
     "train_ms",
     "sync_to_device_ms",
@@ -230,9 +264,17 @@ for key in (
     "sync_from_device_ms",
     "simulate_val_ms",
     "evaluate_ms",
-):
-    if key in fpga_data:
-        print(f"  {key:<22}: {fpga_data[key]:10.2f} ms")
+)
+if emu_data is None:
+    print("---- FPGA Stage Breakdown (mean ms) ----")
+    for key in stage_keys:
+        if key in fpga_data:
+            print(f"  {key:<22}: {fpga_data[key]:10.2f} ms")
+else:
+    print(f"---- Stage Breakdown (mean ms)   {fpga_data['mode']:>10} {'emulate':>10} ----")
+    for key in stage_keys:
+        if key in fpga_data:
+            print(f"  {key:<22}: {fpga_data[key]:10.2f} {emu_data.get(key, 0.0):10.2f}")
 if fit_bench_data is not None:
     print("---- Isolated FitQuadratic (CPU vs. FPGA) ----")
     print(f"  Samples x Calls       : {fit_bench_data['samples']} x {fit_bench_data['calls']}")
