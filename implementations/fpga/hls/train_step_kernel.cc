@@ -328,7 +328,9 @@ void TrainStepKernel(const lsm::fpga::Real* prices, const lsm::fpga::Real* cash_
     lsm::fpga::kCosimPathsDepth max_read_burst_length = 64 num_read_outstanding = 16
 #pragma HLS INTERFACE m_axi port = cash_out offset = slave bundle = gmem_out depth = \
     lsm::fpga::kCosimPathsDepth max_write_burst_length = 64 num_write_outstanding = 16
-#pragma HLS INTERFACE m_axi port = model_out offset = slave bundle = gmem_out depth = \
+// The 64-byte model gets its own bundle: sharing gmem_out would widen that port
+// to 512 bits and stop the 64-bit cash_out writes from forming bursts.
+#pragma HLS INTERFACE m_axi port = model_out offset = slave bundle = gmem_model depth = \
     lsm::fpga::kCosimModelDepth
 #pragma HLS INTERFACE s_axilite port = prices bundle = control
 #pragma HLS INTERFACE s_axilite port = cash_in bundle = control

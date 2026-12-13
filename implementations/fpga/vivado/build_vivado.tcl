@@ -66,9 +66,11 @@ set_property -dict [list \
     CONFIG.PSU__USE__S_AXI_GP2 {1} \
     CONFIG.PSU__USE__S_AXI_GP3 {1} \
     CONFIG.PSU__USE__S_AXI_GP4 {1} \
+    CONFIG.PSU__USE__S_AXI_GP5 {1} \
     CONFIG.PSU__SAXIGP2__DATA_WIDTH {128} \
     CONFIG.PSU__SAXIGP3__DATA_WIDTH {128} \
     CONFIG.PSU__SAXIGP4__DATA_WIDTH {128} \
+    CONFIG.PSU__SAXIGP5__DATA_WIDTH {128} \
     CONFIG.PSU__TTC0__PERIPHERAL__ENABLE {1} \
     CONFIG.PSU__TTC0__WAVEOUT__ENABLE {1} \
     CONFIG.PSU__TTC0__WAVEOUT__IO {EMIO} \
@@ -100,8 +102,8 @@ apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     master_apm {0} \
 } [get_bd_intf_pins ts/s_axi_control]
 
-# Wire the 3 AXI4-Master ports to ZynqMP HP0 (prices), HP1 (cash_in) and HP2
-# (cash_out writes plus the 64-byte model) on the shared 4 GB LPDDR4.
+# Wire the 4 AXI4-Master ports to ZynqMP HP0 (prices), HP1 (cash_in), HP2
+# (cash_out) and HP3 (64-byte model) on the shared 4 GB LPDDR4.
 apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {Auto} \
     Clk_slave {Auto} \
@@ -134,6 +136,17 @@ apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     intc_ip {New AXI SmartConnect} \
     master_apm {0} \
 } [get_bd_intf_pins ps/S_AXI_HP2_FPD]
+
+apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
+    Clk_master {Auto} \
+    Clk_slave {Auto} \
+    Clk_xbar {Auto} \
+    Master {/ts/m_axi_gmem_model} \
+    Slave {/ps/S_AXI_HP3_FPD} \
+    ddr_seg {Auto} \
+    intc_ip {New AXI SmartConnect} \
+    master_apm {0} \
+} [get_bd_intf_pins ps/S_AXI_HP3_FPD]
 
 # Pin s_axi_control base address to 0xA0000000 for deterministic host MMIO.
 assign_bd_address

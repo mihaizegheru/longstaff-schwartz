@@ -8,7 +8,7 @@ the AMD/Xilinx Kria KR260 (`xck26-sfvc784-2LV-c`, Zynq UltraScale+ MPSoC) at `20
   1. **`FindItmRange`:** counts in-the-money paths and takes the 4-way partitioned `min`/`max` of their prices (`z ∈ [-1, 1]`, `inv_scale = 1 / scale`).
   2. **`AccumulateNormalEquations` + `SolveLdlt`:** 8-way partitioned accumulation of the 3×3 normal equations over in-the-money paths, then a 3×3 LDLT solve with rank-deficiency fallback (`degree 2 → 1 → 0`).
   3. **`UpdateCashFlows`:** continuation value, exercise rule, and the new cash flows.
-  Ports: `gmem_x` (prices, HP0), `gmem_y` (cash flows in, HP1), `gmem_out` (cash flows out and the 64-byte `QuadraticModelData`, HP2).
+  Ports: `gmem_x` (prices, HP0), `gmem_y` (cash flows in, HP1), `gmem_out` (cash flows out, HP2), `gmem_model` (the 64-byte `QuadraticModelData`, HP3).
 - **Precision configuration (`hls/types.h`):** Uses `FP64` (`Real = double`, `Accum = double`) by default. Define `-DLSM_FPGA_USE_FP32_STORAGE` (and optionally `-DLSM_FPGA_USE_FP32_ACCUM`) for mixed-precision or `FP32` builds.
 - **Host (`step_runner.cc`, `longstaff_schwartz.cc`, `main.cc`):** Mirrors `implementations/serial/longstaff_schwartz.cc`. `TrainStepRunner` keeps the cash flows in two CMA buffers that swap after each step and copies the next price column into a second CMA buffer while the PL runs. `--emulate` runs the same kernel source on the CPU. Outputs JSON matching `implementations/serial/` with per-stage timings.
 

@@ -8,7 +8,7 @@ usable LPDDR4, `0 B` swap). The PL kernel is built with Vitis HLS and Vivado
 2025.1.1 at 200 MHz. All arithmetic uses FP64.
 
 The host talks to the PL through direct MMIO (`/dev/mem` at `0xA0000000`) and
-coherent CMA buffers (`/dev/lsm_cma`) on three 128-bit ZynqMP HP ports.
+coherent CMA buffers (`/dev/lsm_cma`) on 128-bit ZynqMP HP ports.
 
 Every benchmark compares `lsm_fpga --emulate` (the kernel source compiled by
 `g++ -O3` and run on one Cortex-A53 core) against `lsm_fpga --mmio` (the same
@@ -47,7 +47,11 @@ paths:
 | :--- | :--- | :--- |
 | `gmem_x` | `HP0` | price column `S_t` (read in all three passes) |
 | `gmem_y` | `HP1` | cash flows in (read in passes 2 and 3) |
-| `gmem_out` | `HP2` | cash flows out and the 64-byte model |
+| `gmem_out` | `HP2` | cash flows out |
+| `gmem_model` | `HP3` | the 64-byte model |
+
+The model has its own port because sharing `gmem_out` would widen that port to
+512 bits, and HLS cannot form bursts from 64-bit writes on a 512-bit port.
 
 The cash flows stay in two CMA buffers that swap roles after every step, so the
 CPU never touches them during training. The path matrix (`2.42 GB` on `large`)
@@ -56,14 +60,25 @@ step into one of two CMA price buffers. It copies the next column while the PL
 works on the current one. The host's training loop is now only this copy and
 storing the returned model.
 
-The kernel reproduces the serial step exactly. The testbench
-(`hls/train_step_tb.cc`, 11 cases) and `tests/fpga_kernel_test.cc` check every
-output cash flow bit for bit against a reference step built on the serial MGS
-QR fit.
+The testbench (`hls/train_step_tb.cc`, 11 cases) and
+`tests/fpga_kernel_test.cc` check every output cash flow bit for bit against a
+reference step built on the serial MGS QR fit, and all of them match. The
+kernel computes the continuation value as `(c2 * z + c1) * z + c0` with
+`z = (S - center) * inv_scale`, while serial divides by `scale` and uses `fma`.
+A path exactly on the exercise boundary could therefore be decided differently,
+but no tested case or preset has shown a difference.
 
 ### Synthesis
 
-Pending: `run_hls.ps1 -Mode csynth`.
+HLS estimates on `xck26-sfvc784-2LV-c` at 200 MHz:
+
+- Estimated clock: `3.650 ns` (`274 MHz`)
+- All three passes `II = 1`: `6,001,253` cycles (`30.0 ms`) per step at 2M paths
+- `SolveLdlt`: at most `561` cycles (`2.8 us`)
+- Resources: `98` DSP (`7%`), `32,569` LUT (`27%`), `31,450` FF (`13%`), `37` BRAM (`12%`)
+
+These numbers are from the build with the model on `gmem_out`. Moving it to
+its own port adds a small AXI adapter.
 
 ### Results
 
