@@ -29,6 +29,8 @@ Post-synthesis HLS estimates on `xck26-sfvc784-2LV-c`:
 All runs used `./implementations/fpga/scripts/kr260/benchmark_compare.sh` in
 `mmio` mode on an American put (`spot=28`, `strike=40`, `rate=0.06`,
 `dividend=0`, `volatility=0.3`, `maturity=2`, `seed=42`, `pricing_paths=50000`).
+The `--emulate` results in the same-algorithm section were measured in a
+separate session with the same script and parameters.
 
 ### End-to-end pricing (`lsm_serial` vs. `lsm_fpga`)
 
@@ -62,6 +64,40 @@ for this put) and `calls = steps - 1`.
 | `medium` | `187,500 x 99` | 4,655.34 | 186.25 | 25.00x | 397.17 | 11.72x | `3.553e-13` |
 | `large` | `1,500,000 x 149` | 56,146.57 | 2,235.93 | 25.11x | 4,910.14 | 11.43x | `3.464e-13` |
 
+### Same algorithm on the CPU (`lsm_fpga --emulate`)
+
+`--emulate` compiles `FitQuadraticKernel` with `g++ -O3` and runs it on one
+Cortex-A53 core instead of the PL. Everything else in `lsm_fpga` is unchanged,
+so the comparison separates the gain from the algorithm (two-pass normal
+equations and LDLT instead of modified Gram–Schmidt QR) from the gain from the
+PL. Prices match serial exactly (`0.000e+00`) on all presets. Serial timings in
+the emulate session were within `0.32%` of the values above.
+
+End-to-end pricing:
+
+| Preset | Serial mean (ms) | Emulate mean (ms) | FPGA mean (ms) | Emulate vs. serial | FPGA vs. emulate | FPGA vs. emulate (`train_ms`) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `quick` | 1,585.00 | 1,241.25 | 1,182.44 | 1.28x | 1.05x | 1.20x |
+| `medium` | 14,135.20 | 9,176.65 | 8,617.80 | 1.54x | 1.06x | 1.18x |
+| `large` | 161,845.82 | 99,670.79 | 93,260.72 | 1.62x | 1.07x | 1.17x |
+
+Regression time inside the pricing run (`kernel_ms` for emulate; PL
+`kernel_ms` alone and with `sync_to_device_ms + sync_from_device_ms`):
+
+| Preset | Emulate (ms) | PL kernel (ms) | PL + CMA sync (ms) | PL vs. emulate | PL + sync vs. emulate |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `quick` | 78.82 | 21.94 | 40.88 | 3.59x | 1.93x |
+| `medium` | 805.68 | 219.41 | 468.78 | 3.67x | 1.72x |
+| `large` | 9,786.10 | 2,634.58 | 5,624.20 | 3.71x | 1.74x |
+
+Isolated regression (`lsm_fit_bench`, same samples and calls as above):
+
+| Preset | Serial `FitQuadratic` (ms) | CPU LDLT (ms) | CPU LDLT vs. serial | PL vs. CPU LDLT | PL + sync vs. CPU LDLT |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `quick` | 375.99 | 62.63 | 6.00x | 3.36x | 2.34x |
+| `medium` | 4,653.15 | 676.94 | 6.87x | 3.63x | 1.70x |
+| `large` | 55,722.75 | 8,271.72 | 6.74x | 3.70x | 1.68x |
+
 ## Observations
 
 **Numerical agreement.** All three presets produce the exact same option price
@@ -87,6 +123,17 @@ training simulation, reducing the share of regression time. On `large`, training
 dominates, and further end-to-end gains are bounded by the remaining CPU stages:
 training path generation (`53.9 s`) and backward-induction vector updates
 (`~31.6 s`).
+
+**Algorithm vs. hardware.** Most of the isolated `25x` regression speedup
+comes from the algorithm. Running the same two-pass LDLT on the A53 is already
+`6.0x` to `6.9x` faster than MGS QR, and the PL adds another `3.4x` to `3.7x`
+on top of that. End-to-end, the same-algorithm CPU build reaches `1.28x` to
+`1.62x` over serial, and the PL adds `5%` to `7%`. Once regression is cheap,
+the remaining time is path simulation and backward-induction bookkeeping on
+the CPU. The CMA copy also takes about as long as the kernel itself at
+`medium` and `large` (`2,989.50 ms` vs. `2,634.58 ms` on `large`), so it cuts
+the PL advantage over CPU LDLT from `3.7x` to `1.7x`. The CPU LDLT figures are
+single-threaded.
 
 **Memory footprint.** On `medium` and `large`, `lsm_fpga` uses slightly less
 peak memory than `lsm_serial` (`2,357.6 MiB` vs. `2,398.5 MiB` on `large`),
