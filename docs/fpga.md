@@ -68,33 +68,97 @@ kernel computes the continuation value as `(c2 * z + c1) * z + c0` with
 A path exactly on the exercise boundary could therefore be decided differently,
 but no tested case or preset has shown a difference.
 
-### Synthesis
+### Synthesis and implementation
 
-HLS estimates on `xck26-sfvc784-2LV-c` at 200 MHz:
+HLS estimates at 200 MHz: `3.650 ns` clock (`274 MHz`), all three passes at
+`II = 1`, `6,001,253` cycles (`30.0 ms`) per step at 2M paths, and at most `561`
+cycles for `SolveLdlt`. HLS inferred burst reads on `gmem_x` and `gmem_y` and
+burst writes on `gmem_out` in every pass.
 
-- Estimated clock: `3.650 ns` (`274 MHz`)
-- All three passes `II = 1`: `6,001,253` cycles (`30.0 ms`) per step at 2M paths
-- `SolveLdlt`: at most `561` cycles (`2.8 us`)
-- Resources: `98` DSP (`7%`), `32,569` LUT (`27%`), `31,450` FF (`13%`), `37` BRAM (`12%`)
+Vivado placed and routed results (`xck26-sfvc784-2LV-c`):
 
-These numbers are from the build with the model on `gmem_out`. Moving it to
-its own port adds a small AXI adapter.
+| Resource | Used | Available | Share |
+| :--- | ---: | ---: | ---: |
+| LUTs | 32,156 | 117,120 | 27.5% |
+| Registers | 40,734 | 234,240 | 17.4% |
+| DSPs | 77 | 1,248 | 6.2% |
+| Block RAM tiles | 5 | 144 | 3.5% |
+
+Timing: WNS `+0.446 ns`, WHS `+0.010 ns`, no failing endpoints out of 110,227.
+The bitstream also routes the PS fan PWM to the carrier fan pin, so the fan is
+controlled by Linux instead of running at full speed.
 
 ### Results
 
-Pending: `benchmark_compare.sh` on the new bitstream. Presets and option
-parameters are the same as in week 0 (see its benchmark setup below).
+Presets and option parameters are the same as in week 0 (see its benchmark
+setup below). The CPU baseline is `lsm_fpga --emulate` with `TrainStepKernel`
+compiled for the A53.
 
-Measured so far with `--emulate` on the A53 (the CPU baseline of this week):
+#### End-to-end pricing
 
-| Preset | Week 0 CPU `train_ms` | Week 1 CPU `train_ms` | Price |
-| :--- | ---: | ---: | :--- |
-| `quick` | 316.39 | 227.93 | same as serial |
-| `medium` | 3,212.24 | 2,401.71 | same as week 0 |
+| Preset | CPU mean (ms) | PL mean (ms) | End-to-end speedup | `train_ms` speedup | CPU peak RSS (MiB) | PL peak RSS (MiB) | Price diff |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `quick` | 1,113.18 | 933.97 | 1.19x | 4.75x | 23.6 | 23.3 | `0.000e+00` |
+| `medium` | 7,934.04 | 5,948.40 | 1.33x | 5.73x | 199.3 | 195.6 | `0.000e+00` |
+| `large` | 84,931.83 | 60,966.79 | 1.39x | 5.90x | 2,337.4 | 2,307.0 | `0.000e+00` |
 
-The CPU baseline itself got about `1.35x` faster. The fused kernel does the
-whole step in three streaming passes, while week 0 filtered into separate
-buffers and then made two more passes.
+The prices (`12.004304538430896`, `12.029068720422497`, `12.033979442368002`)
+are identical to week 0 and to the serial backend.
+
+#### Stage breakdown (mean ms)
+
+| Preset | Run | `simulate_train_ms` | `train_ms` | `copy_ms` | `kernel_ms` | `simulate_val_ms` | `evaluate_ms` |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `quick` | CPU | 420.71 | 228.69 | 0.00 | 226.09 | 420.64 | 43.13 |
+| `quick` | PL | 421.49 | 48.11 | 10.39 | 37.27 | 421.36 | 43.01 |
+| `medium` | CPU | 4,489.95 | 2,406.61 | 0.00 | 2,389.01 | 893.27 | 79.51 |
+| `medium` | PL | 4,489.51 | 420.10 | 106.03 | 373.86 | 894.09 | 79.76 |
+| `large` | CPU | 53,850.68 | 28,905.42 | 0.00 | 28,761.98 | 1,340.52 | 112.04 |
+| `large` | PL | 53,891.96 | 4,897.27 | 1,356.05 | 4,494.30 | 1,340.45 | 112.51 |
+
+`copy_ms` is the time spent copying price columns into CMA. Except for the
+first column, it overlaps the kernel, so it is not added to `train_ms`. On
+`large`, a 16 MB column takes about `9 ms` against `30 ms` for the kernel.
+
+#### Isolated step kernel (`lsm_step_bench`)
+
+`lsm_step_bench` runs `steps - 1` kernel calls on synthetic prices (about 75% in
+the money) on the CPU and on the PL, and compares the final cash flows.
+
+| Preset | Paths x steps | CPU kernel (ms) | PL kernel (ms) | PL ns/path/step | Kernel speedup | Max coeff diff | Max cash flow diff |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `quick` | `50,000 x 49` | 226.35 | 37.27 | 15.21 | 6.07x | `7.105e-15` | `0` |
+| `medium` | `250,000 x 99` | 2,376.60 | 373.86 | 15.11 | 6.36x | `3.553e-15` | `0` |
+| `large` | `2,000,000 x 149` | 28,550.80 | 4,494.31 | 15.08 | 6.35x | `3.286e-14` | `0` |
+
+### Observations
+
+**Throughput.** The PL processes a path in `15.08 ns` per step on `large`,
+against `15.0 ns` for three `II=1` passes at 200 MHz. The remaining `0.5%` is
+the per-step start and poll.
+
+**Training.** `train_ms` on `large` fell from `30,640.74 ms` (week 0 PL) to
+`4,897.27 ms`. The CPU now only copies price columns and stores 64-byte models.
+
+**End-to-end.** The PL run on `large` takes `60,966.79 ms`, against
+`86,643.19 ms` in week 0 (`1.42x` faster). Training path simulation is now `88%`
+of the PL run, which is what week 2 targets.
+
+**CPU baseline.** The fused kernel also made the CPU baseline faster
+(`38,585.44 ms` to `28,905.42 ms` `train_ms` on `large`), because the whole step
+is three streaming passes instead of a filter into separate buffers followed by
+two more passes. The speedups above are against this faster baseline.
+
+**Numerical agreement.** Every cash flow matches between CPU and PL, so all
+exercise decisions are the same. Coefficients differ by up to `3.3e-14` because
+the synthesized datapath evaluates `SolveLdlt` in a different operation order.
+
+#### Relation to the serial backend
+
+The serial backend on the same board (measured on 2026-12-08 with the same
+parameters) took `1,585.00 ms`, `14,135.20 ms`, and `161,845.82 ms` on `quick`,
+`medium`, and `large`. The week 1 PL run is `1.70x`, `2.38x`, and `2.65x`
+faster, with identical prices.
 
 ## Week 0: `FitQuadraticKernel`
 
