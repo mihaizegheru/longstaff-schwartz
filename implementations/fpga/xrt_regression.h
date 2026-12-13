@@ -38,8 +38,18 @@ public:
     FpgaQuadraticFitter& operator=(FpgaQuadraticFitter&&) noexcept;
     ~FpgaQuadraticFitter();
 
+    // Copies the samples into the kernel input buffers, then calls FitBuffered.
     [[nodiscard]] std::expected<QuadraticModelData, std::string> Fit(
         std::span<const double> stock_prices, std::span<const double> targets);
+
+    // Kernel input buffers with max_samples capacity: CMA in --mmio, XRT buffer
+    // objects in --xclbin, host memory in --emulate. Writing samples here
+    // directly and calling FitBuffered avoids the copy in Fit.
+    [[nodiscard]] std::span<Real> stock_prices_buffer();
+    [[nodiscard]] std::span<Real> targets_buffer();
+
+    // Fits the first count samples already written to the input buffers.
+    [[nodiscard]] std::expected<QuadraticModelData, std::string> FitBuffered(std::size_t count);
 
     [[nodiscard]] const KernelTimingsMs& timings() const {
         return timings_;

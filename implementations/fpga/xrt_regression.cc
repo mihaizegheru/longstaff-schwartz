@@ -380,6 +380,36 @@ std::expected<FpgaQuadraticFitter, std::string> FpgaQuadraticFitter::Create(
 #endif
 }
 
+std::span<Real> FpgaQuadraticFitter::stock_prices_buffer() {
+    Real* data = impl_->x_cpu.data();
+#ifdef __linux__
+    if (impl_->use_mmio) {
+        data = static_cast<Real*>(impl_->x_cma.virt);
+    }
+#endif
+#ifdef LSM_FPGA_ENABLE_XRT
+    if (!impl_->emulate_on_cpu && !impl_->use_mmio) {
+        data = impl_->x_ptr;
+    }
+#endif
+    return {data, impl_->max_samples};
+}
+
+std::span<Real> FpgaQuadraticFitter::targets_buffer() {
+    Real* data = impl_->y_cpu.data();
+#ifdef __linux__
+    if (impl_->use_mmio) {
+        data = static_cast<Real*>(impl_->y_cma.virt);
+    }
+#endif
+#ifdef LSM_FPGA_ENABLE_XRT
+    if (!impl_->emulate_on_cpu && !impl_->use_mmio) {
+        data = impl_->y_ptr;
+    }
+#endif
+    return {data, impl_->max_samples};
+}
+
 std::expected<QuadraticModelData, std::string> FpgaQuadraticFitter::Fit(
     std::span<const double> stock_prices, std::span<const double> targets) {
     if (stock_prices.empty() || stock_prices.size() != targets.size()) {
@@ -390,16 +420,28 @@ std::expected<QuadraticModelData, std::string> FpgaQuadraticFitter::Fit(
         return std::unexpected("sample count exceeds pre-allocated FPGA buffer capacity");
     }
 
-    const std::size_t count = stock_prices.size();
+    const auto t0 = Clock::now();
+    const auto x_dst = stock_prices_buffer();
+    const auto y_dst = targets_buffer();
+
+    for (std::size_t i = 0; i < stock_prices.size(); ++i) {
+        x_dst[i] = static_cast<Real>(stock_prices[i]);
+        y_dst[i] = static_cast<Real>(targets[i]);
+    }
+
+    timings_.sync_to_device_ms += ElapsedMs(t0, Clock::now());
+    return FitBuffered(stock_prices.size());
+}
+
+std::expected<QuadraticModelData, std::string> FpgaQuadraticFitter::FitBuffered(std::size_t count) {
+    if (count == 0 || count > impl_->max_samples) {
+        return std::unexpected("sample count must be in [1, pre-allocated buffer capacity]");
+    }
+
     const std::uint32_t count_u32 = static_cast<std::uint32_t>(count);
     QuadraticModelData model = {};
 
     if (impl_->emulate_on_cpu) {
-        for (std::size_t i = 0; i < count; ++i) {
-            impl_->x_cpu[i] = static_cast<Real>(stock_prices[i]);
-            impl_->y_cpu[i] = static_cast<Real>(targets[i]);
-        }
-
         const auto t0 = Clock::now();
         FitQuadraticKernel(impl_->x_cpu.data(), impl_->y_cpu.data(), &model, count_u32);
         const auto t1 = Clock::now();
@@ -407,14 +449,6 @@ std::expected<QuadraticModelData, std::string> FpgaQuadraticFitter::Fit(
     } else if (impl_->use_mmio) {
 #ifdef __linux__
         const auto t0 = Clock::now();
-        auto* x_dst = static_cast<Real*>(impl_->x_cma.virt);
-        auto* y_dst = static_cast<Real*>(impl_->y_cma.virt);
-
-        for (std::size_t i = 0; i < count; ++i) {
-            x_dst[i] = static_cast<Real>(stock_prices[i]);
-            y_dst[i] = static_cast<Real>(targets[i]);
-        }
-
         DmaWriteBarrier();
         const auto t1 = Clock::now();
         timings_.sync_to_device_ms += ElapsedMs(t0, t1);
@@ -443,12 +477,6 @@ std::expected<QuadraticModelData, std::string> FpgaQuadraticFitter::Fit(
 #ifdef LSM_FPGA_ENABLE_XRT
         try {
             const auto t0 = Clock::now();
-
-            for (std::size_t i = 0; i < count; ++i) {
-                impl_->x_ptr[i] = static_cast<Real>(stock_prices[i]);
-                impl_->y_ptr[i] = static_cast<Real>(targets[i]);
-            }
-
             const std::size_t bytes = count * sizeof(Real);
             impl_->x_bo.sync(XCL_BO_SYNC_BO_TO_DEVICE, bytes, 0);
             impl_->y_bo.sync(XCL_BO_SYNC_BO_TO_DEVICE, bytes, 0);

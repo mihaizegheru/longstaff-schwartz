@@ -148,14 +148,13 @@ std::expected<ExercisePolicy, std::string> TrainExercisePolicy(const OptionParam
     std::ranges::transform(paths.PricesAt(paths.time_steps), cash_flows.begin(),
                            [&](double price) { return Payoff(option, price); });
 
-    std::vector<double> stock_prices;
-    std::vector<double> targets;
-    stock_prices.reserve(paths.path_count);
-    targets.reserve(paths.path_count);
+    // In-the-money samples go straight into the kernel input buffers (CMA in
+    // --mmio), so there is no separate host-to-device copy per time step.
+    const auto stock_prices = fitter.stock_prices_buffer();
+    const auto targets = fitter.targets_buffer();
 
     for (std::size_t step = paths.time_steps - 1; step > 0; --step) {
-        stock_prices.clear();
-        targets.clear();
+        std::size_t sample_count = 0;
         const auto prices = paths.PricesAt(step);
 
         for (std::size_t path = 0; path < paths.path_count; ++path) {
@@ -166,17 +165,18 @@ std::expected<ExercisePolicy, std::string> TrainExercisePolicy(const OptionParam
             }
 
             if (Payoff(option, prices[path]) > 0.0) {
-                stock_prices.push_back(prices[path]);
-                targets.push_back(cash_flows[path]);
+                stock_prices[sample_count] = static_cast<Real>(prices[path]);
+                targets[sample_count] = static_cast<Real>(cash_flows[path]);
+                ++sample_count;
             }
         }
 
-        if (stock_prices.empty()) {
+        if (sample_count == 0) {
             continue;
         }
 
         // FPGA offload: replaces implementations/serial/regression.cc::FitQuadratic.
-        auto model = fitter.Fit(stock_prices, targets);
+        auto model = fitter.FitBuffered(sample_count);
 
         if (!model) {
             return std::unexpected(model.error());
