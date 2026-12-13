@@ -18,19 +18,19 @@ binary with the kernel on the PL). Prices must match between the two.
 
 | Week | Change | On the PL after the change |
 | :--- | :--- | :--- |
-| 0 | `FitQuadraticKernel`: regression only | Least-squares fit per step |
-| 1 | `TrainStepKernel`: whole backward-induction step | Discount, in-the-money fit, exercise update |
-| 2 | Generate training paths on the PL | Path simulation and training |
-| 3 | Only if week 2 needs a separate addition | |
+| 1 | `FitQuadraticKernel`: regression only | Least-squares fit per step |
+| 2 | `TrainStepKernel`: whole backward-induction step | Discount, in-the-money fit, exercise update |
+| 3 | Generate training paths on the PL | Path simulation and training |
+| 4 | Only if week 3 needs a separate addition | |
 
 Each week replaces the previous bitstream. The results of earlier weeks stay
 below for comparison.
 
-## Week 1: `TrainStepKernel`
+## Week 2: `TrainStepKernel`
 
 ### Design
 
-In week 0 the PL only did the regression. The CPU still discounted the cash
+In week 1 the PL only did the regression. The CPU still discounted the cash
 flows, collected in-the-money samples, and applied the exercise rule, which was
 `32%` of the PL run on `large`. `TrainStepKernel` moves the whole step to the
 PL. It is launched once per time step and makes three `II=1` passes over all
@@ -90,7 +90,7 @@ controlled by Linux instead of running at full speed.
 
 ### Results
 
-Presets and option parameters are the same as in week 0 (see its benchmark
+Presets and option parameters are the same as in week 1 (see its benchmark
 setup below). The CPU baseline is `lsm_fpga --emulate` with `TrainStepKernel`
 compiled for the A53.
 
@@ -103,7 +103,7 @@ compiled for the A53.
 | `large` | 84,931.83 | 60,966.79 | 1.39x | 5.90x | 2,337.4 | 2,307.0 | `0.000e+00` |
 
 The prices (`12.004304538430896`, `12.029068720422497`, `12.033979442368002`)
-are identical to week 0 and to the serial backend.
+are identical to week 1 and to the serial backend.
 
 #### Stage breakdown (mean ms)
 
@@ -137,12 +137,12 @@ the money) on the CPU and on the PL, and compares the final cash flows.
 against `15.0 ns` for three `II=1` passes at 200 MHz. The remaining `0.5%` is
 the per-step start and poll.
 
-**Training.** `train_ms` on `large` fell from `30,640.74 ms` (week 0 PL) to
+**Training.** `train_ms` on `large` fell from `30,640.74 ms` (week 1 PL) to
 `4,897.27 ms`. The CPU now only copies price columns and stores 64-byte models.
 
 **End-to-end.** The PL run on `large` takes `60,966.79 ms`, against
-`86,643.19 ms` in week 0 (`1.42x` faster). Training path simulation is now `88%`
-of the PL run, which is what week 2 targets.
+`86,643.19 ms` in week 1 (`1.42x` faster). Training path simulation is now `88%`
+of the PL run, which is what week 3 targets.
 
 **CPU baseline.** The fused kernel also made the CPU baseline faster
 (`38,585.44 ms` to `28,905.42 ms` `train_ms` on `large`), because the whole step
@@ -157,10 +157,10 @@ the synthesized datapath evaluates `SolveLdlt` in a different operation order.
 
 The serial backend on the same board (measured on 2026-12-08 with the same
 parameters) took `1,585.00 ms`, `14,135.20 ms`, and `161,845.82 ms` on `quick`,
-`medium`, and `large`. The week 1 PL run is `1.70x`, `2.38x`, and `2.65x`
+`medium`, and `large`. The week 2 PL run is `1.70x`, `2.38x`, and `2.65x`
 faster, with identical prices.
 
-## Week 0: `FitQuadraticKernel`
+## Week 1: `FitQuadraticKernel`
 
 `FitQuadraticKernel` replaced `implementations/serial/regression.cc::FitQuadratic`.
 It made two `II=1` passes over the in-the-money samples (4-way min/max
@@ -219,7 +219,7 @@ in-the-money paths into the kernel buffers and updating cash flows). In the PL
 run, `sync_to_device_ms` (the `dsb` barrier) and `sync_from_device_ms` (reading
 the 64-byte result) are below `0.1 ms` in total on every preset.
 
-#### Isolated kernel (`lsm_fit_bench`, removed in week 1)
+#### Isolated kernel (`lsm_fit_bench`, removed in week 2)
 
 `lsm_fit_bench` runs the kernel on the CPU and on the PL with identical
 in-memory vectors, using `samples = 75% * training_paths` (the typical
