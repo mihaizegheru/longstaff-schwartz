@@ -10,7 +10,7 @@ the AMD/Xilinx Kria KR260 (`xck26-sfvc784-2LV-c`, Zynq UltraScale+ MPSoC) at `20
   2. **Pass 2 (`AccumulateNormalEquations`):** 8-way partitioned `II=1` accumulation of the 3×3 normal equations ($X^T X$, $X^T y$) over two separate read-only AXI4-Master bundles (`gmem_x`, `gmem_y`).
   3. **3×3 Solver (`SolveLdlt`):** Scalar 3×3 LDLT factorization with rank-deficiency fallback (`degree 2 → 1 → 0`), writing one 64-byte `QuadraticModelData` struct (`gmem_out`).
 - **Precision configuration (`hls/types.h`):** Uses `FP64` (`Real = double`, `Accum = double`) by default. Define `-DLSM_FPGA_USE_FP32_STORAGE` (and optionally `-DLSM_FPGA_USE_FP32_ACCUM`) for mixed-precision or `FP32` builds.
-- **PS/XRT host (`xrt_regression.cc`, `longstaff_schwartz.cc`, `main.cc`):** Mirrors `implementations/serial/longstaff_schwartz.cc`, replacing `FitQuadratic` with `FpgaQuadraticFitter::Fit` backed by pre-allocated reusable `xrt::bo` buffers. Outputs JSON matching `implementations/serial/` with per-stage timing breakdown.
+- **PS/XRT host (`xrt_regression.cc`, `longstaff_schwartz.cc`, `main.cc`):** Mirrors `implementations/serial/longstaff_schwartz.cc`, replacing `FitQuadratic` with `FpgaQuadraticFitter::FitBuffered`. In-the-money samples are written directly into pre-allocated kernel input buffers (CMA in `--mmio`, `xrt::bo` in `--xclbin`, host memory in `--emulate`). Outputs JSON matching `implementations/serial/` with per-stage timing breakdown.
 
 ## Vitis HLS Commands (Windows Host)
 
@@ -55,7 +55,7 @@ On the KR260 (`ubuntu@kria-kr260.lan`):
 # Reload overlay manually
 ~/lsm-fpga-deploy/scripts/load_overlay.sh lsm-fpga
 
-# Run side-by-side Serial vs. FPGA benchmark & profiling comparison (presets: quick | medium | large)
+# Compare the kernel on the CPU (--emulate) against the PL (presets: quick | medium | large)
 ~/lsm-fpga-deploy/scripts/benchmark_compare.sh --preset quick
 ~/lsm-fpga-deploy/scripts/benchmark_compare.sh --preset large
 ```
