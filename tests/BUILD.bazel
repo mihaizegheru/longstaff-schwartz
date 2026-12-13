@@ -46,8 +46,8 @@ cc_test(
     srcs = ["fpga_kernel_test.cc"],
     deps = [
         "//common:option",
-        "//implementations/fpga:fit_quadratic_kernel",
         "//implementations/fpga:longstaff_schwartz",
+        "//implementations/fpga:train_step_kernel",
         "//implementations/serial:longstaff_schwartz",
         "//implementations/serial:regression",
         "@googletest//:gtest_main",

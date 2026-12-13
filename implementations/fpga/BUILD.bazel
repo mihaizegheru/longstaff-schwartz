@@ -1,10 +1,10 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 
 cc_library(
-    name = "fit_quadratic_kernel",
-    srcs = ["hls/fit_quadratic_kernel.cc"],
+    name = "train_step_kernel",
+    srcs = ["hls/train_step_kernel.cc"],
     hdrs = [
-        "hls/fit_quadratic_kernel.h",
+        "hls/train_step_kernel.h",
         "hls/types.h",
     ],
     copts = [
@@ -15,11 +15,11 @@ cc_library(
 )
 
 cc_library(
-    name = "xrt_regression",
-    srcs = ["xrt_regression.cc"],
-    hdrs = ["xrt_regression.h"],
+    name = "step_runner",
+    srcs = ["step_runner.cc"],
+    hdrs = ["step_runner.h"],
     deps = [
-        ":fit_quadratic_kernel",
+        ":train_step_kernel",
     ],
     visibility = ["//visibility:public"],
 )
@@ -29,7 +29,7 @@ cc_library(
     srcs = ["longstaff_schwartz.cc"],
     hdrs = ["longstaff_schwartz.h"],
     deps = [
-        ":xrt_regression",
+        ":step_runner",
         "//common:option",
     ],
     visibility = ["//visibility:public"],
@@ -40,7 +40,7 @@ cc_binary(
     srcs = ["main.cc"],
     deps = [
         ":longstaff_schwartz",
-        ":xrt_regression",
+        ":step_runner",
         "//common:option",
     ],
     visibility = ["//visibility:public"],

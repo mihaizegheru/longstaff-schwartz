@@ -1,4 +1,4 @@
-# Vitis HLS script for FitQuadraticKernel (Kria KR260 / XCK26).
+# Vitis HLS script for TrainStepKernel (Kria KR260 / XCK26).
 # Run via implementations/fpga/scripts/run_hls.ps1 or:
 #   vitis-run --mode hls --tcl implementations/fpga/hls/run_hls.tcl
 
@@ -44,12 +44,12 @@ if {$mode eq "vivado_ip" || $mode eq "bitstream"} {
 
 # Short project/solution names keep Vivado subcore IP paths under Windows' 260-char limit.
 open_project -reset p
-set_top FitQuadraticKernel
+set_top TrainStepKernel
 
-add_files [file join $script_dir "fit_quadratic_kernel.cc"] -cflags $cflags
-add_files [file join $script_dir "fit_quadratic_kernel.h"]
+add_files [file join $script_dir "train_step_kernel.cc"] -cflags $cflags
+add_files [file join $script_dir "train_step_kernel.h"]
 add_files [file join $script_dir "types.h"]
-add_files -tb [file join $script_dir "fit_quadratic_tb.cc"] -cflags $tb_cflags
+add_files -tb [file join $script_dir "train_step_tb.cc"] -cflags $tb_cflags
 
 open_solution -reset s -flow_target $flow
 set_part $part
@@ -73,13 +73,13 @@ if {$mode eq "cosim"} {
 if {$mode eq "export" || $mode eq "all"} {
     set export_dir [file join $build_dir "export"]
     file mkdir $export_dir
-    export_design -format xo -output [file join $export_dir "FitQuadraticKernel.xo"]
+    export_design -format xo -output [file join $export_dir "TrainStepKernel.xo"]
 }
 
 if {$mode eq "vivado_ip" || $mode eq "bitstream"} {
     set export_dir [file join $build_dir "export"]
     file mkdir $export_dir
-    export_design -format ip_catalog -output [file join $export_dir "FitQuadraticKernel_ip.zip"]
+    export_design -format ip_catalog -output [file join $export_dir "TrainStepKernel_ip.zip"]
 }
 
 exit

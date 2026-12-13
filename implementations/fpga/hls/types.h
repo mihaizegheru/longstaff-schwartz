@@ -27,11 +27,16 @@ constexpr std::uint32_t kRangePartitions = 4;
 constexpr std::uint32_t kPartialSums = 8;
 
 // Default AXI4-Master depths for Vitis HLS RTL co-simulation.
-constexpr std::uint32_t kCosimSamplesDepth = 4096;
+constexpr std::uint32_t kCosimPathsDepth = 4096;
 constexpr std::uint32_t kCosimModelDepth = 1;
 
-// 64-byte power-of-2 POD struct for AXI4-Master packing across x86,
-// ARM64 (KR260), and Vitis HLS.
+// TrainStepKernel status bits (QuadraticModelData::status).
+constexpr std::uint64_t kStatusCashFlowOverflow = 0x1;
+constexpr std::uint64_t kStatusContinuationOverflow = 0x2;
+
+// 64-byte POD written by TrainStepKernel as one 512-bit AXI beat. Layout is
+// identical on x86, ARM64 (KR260), and Vitis HLS. valid == 0 means the step
+// had no in-the-money paths and no model was fitted.
 struct QuadraticModelData {
     double c0;
     double c1;
@@ -40,8 +45,8 @@ struct QuadraticModelData {
     double scale;
     std::int32_t degree;
     std::int32_t valid;
-    std::uint64_t reserved0;
-    std::uint64_t reserved1;
+    std::uint64_t status;
+    std::uint64_t sample_count;
 };
 
 static_assert(sizeof(QuadraticModelData) == 64, "QuadraticModelData must be 64 bytes");

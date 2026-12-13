@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
-# Runs lsm_fpga twice on identical parameters: once with FitQuadraticKernel
+# Runs lsm_fpga twice on identical parameters: once with TrainStepKernel
 # compiled for the Cortex-A53 (--emulate, the CPU baseline) and once on the PL
-# (--mmio or --xclbin). Both runs use the same host code, so the comparison
-# isolates the PL. Checks numerical agreement, measures peak RSS, runs the
-# isolated kernel benchmark, and saves raw JSON under results/.
+# (--mmio). Both runs use the same host code, so the comparison isolates the PL.
+# Checks numerical agreement, measures peak RSS, runs the isolated step
+# benchmark, and saves raw JSON under results/.
 #
 # Usage:
-#   ./benchmark_compare.sh [--preset quick|medium|large] [--xclbin PATH]
-#                          [--repo-dir DIR]
+#   ./benchmark_compare.sh [--preset quick|medium|large] [--repo-dir DIR]
 
 set -euo pipefail
 
 PRESET="quick"
-XCLBIN=""
 REPO_DIR="${HOME}/longstaff-schwartz"
 
 while [[ $# -gt 0 ]]; do
@@ -21,16 +19,12 @@ while [[ $# -gt 0 ]]; do
             PRESET="$2"
             shift 2
             ;;
-        --xclbin)
-            XCLBIN="$2"
-            shift 2
-            ;;
         --repo-dir)
             REPO_DIR="$2"
             shift 2
             ;;
         -h|--help)
-            sed -n '2,10p' "$0"
+            sed -n '2,9p' "$0"
             exit 0
             ;;
         *)
@@ -42,7 +36,7 @@ done
 
 BIN_DIR="${REPO_DIR}/build-kr260"
 FPGA_BIN="${BIN_DIR}/lsm_fpga"
-FIT_BENCH_BIN="${BIN_DIR}/lsm_fit_bench"
+STEP_BENCH_BIN="${BIN_DIR}/lsm_step_bench"
 
 if [[ ! -x "${FPGA_BIN}" ]]; then
     echo "[ERR] ${FPGA_BIN} not found. Run build_host.sh first." >&2
@@ -56,8 +50,8 @@ case "${PRESET}" in
         STEPS=50
         ITERS=2
         WARMUP=1
-        FIT_SAMPLES=37500
-        FIT_CALLS=49
+        BENCH_PATHS=50000
+        BENCH_STEPS=49
         ;;
     medium)
         TRAIN_PATHS=250000
@@ -65,8 +59,8 @@ case "${PRESET}" in
         STEPS=100
         ITERS=2
         WARMUP=0
-        FIT_SAMPLES=187500
-        FIT_CALLS=99
+        BENCH_PATHS=250000
+        BENCH_STEPS=99
         ;;
     large)
         # ~2.4 GiB peak RSS (near the limit of the 4 GB KR260 with 0 B swap).
@@ -75,8 +69,8 @@ case "${PRESET}" in
         STEPS=150
         ITERS=1
         WARMUP=0
-        FIT_SAMPLES=1500000
-        FIT_CALLS=149
+        BENCH_PATHS=2000000
+        BENCH_STEPS=149
         ;;
     *)
         echo "[ERR] Invalid preset '${PRESET}'. Use quick, medium, or large." >&2
@@ -95,16 +89,12 @@ COMMON_ARGS=(
     --warmup "${WARMUP}"
 )
 
-USE_SUDO_PL=0
-if [[ -n "${XCLBIN}" ]]; then
-    PL_MODE_ARGS=(--xclbin "${XCLBIN}")
-elif [[ -e "/dev/lsm_cma" ]] &&
+if [[ -e "/dev/lsm_cma" ]] &&
      sudo xmutil listapps 2>/dev/null | awk '$NF=="lsm-fpga" && $(NF-1) != "-1" {found=1} END {exit !found}'; then
     PL_MODE_ARGS=(--mmio)
-    USE_SUDO_PL=1
 else
     echo "[ERR] No PL target: lsm-fpga overlay not active or /dev/lsm_cma missing." >&2
-    echo "      Run load_overlay.sh (or build_host.sh for lsm_cma), or pass --xclbin PATH." >&2
+    echo "      Run load_overlay.sh (or build_host.sh for lsm_cma)." >&2
     exit 1
 fi
 
@@ -140,22 +130,17 @@ echo "[BENCH] Running CPU baseline (--emulate)..."
 CPU_JSON="$(run_measured 0 "${TMP_CPU_TIME}" "${FPGA_BIN}" --emulate "${COMMON_ARGS[@]}")"
 
 echo "[BENCH] Running PL (${PL_MODE_ARGS[*]})..."
-PL_JSON="$(run_measured "${USE_SUDO_PL}" "${TMP_PL_TIME}" "${FPGA_BIN}" "${PL_MODE_ARGS[@]}" "${COMMON_ARGS[@]}")"
+PL_JSON="$(run_measured 1 "${TMP_PL_TIME}" "${FPGA_BIN}" "${PL_MODE_ARGS[@]}" "${COMMON_ARGS[@]}")"
 
-FIT_BENCH_JSON=""
-if [[ -x "${FIT_BENCH_BIN}" ]]; then
-    echo "[BENCH] Running isolated kernel benchmark (samples=${FIT_SAMPLES}, calls=${FIT_CALLS})..."
-    FIT_ARGS=("${PL_MODE_ARGS[@]}" --samples "${FIT_SAMPLES}" --calls "${FIT_CALLS}")
-    if [[ "${USE_SUDO_PL}" -eq 1 ]]; then
-        FIT_BENCH_JSON="$(sudo "${FIT_BENCH_BIN}" "${FIT_ARGS[@]}")"
-    else
-        FIT_BENCH_JSON="$("${FIT_BENCH_BIN}" "${FIT_ARGS[@]}")"
-    fi
+STEP_BENCH_JSON=""
+if [[ -x "${STEP_BENCH_BIN}" ]]; then
+    echo "[BENCH] Running isolated step benchmark (paths=${BENCH_PATHS}, steps=${BENCH_STEPS})..."
+    STEP_BENCH_JSON="$(sudo "${STEP_BENCH_BIN}" --mmio --paths "${BENCH_PATHS}" --steps "${BENCH_STEPS}")"
 fi
 
 OUT_FILE="${RESULTS_DIR}/kr260_compare_${PRESET}_${STAMP}.json"
 
-python3 - "${CPU_JSON}" "${PL_JSON}" "${TMP_CPU_TIME}" "${TMP_PL_TIME}" "${OUT_FILE}" "${FIT_BENCH_JSON}" <<'PY'
+python3 - "${CPU_JSON}" "${PL_JSON}" "${TMP_CPU_TIME}" "${TMP_PL_TIME}" "${OUT_FILE}" "${STEP_BENCH_JSON}" <<'PY'
 import json
 import re
 import sys
@@ -163,7 +148,7 @@ import sys
 cpu = json.loads(sys.argv[1])
 pl = json.loads(sys.argv[2])
 cpu_time_path, pl_time_path, out_path = sys.argv[3], sys.argv[4], sys.argv[5]
-fit = json.loads(sys.argv[6]) if len(sys.argv) > 6 and sys.argv[6].strip() else None
+step = json.loads(sys.argv[6]) if len(sys.argv) > 6 and sys.argv[6].strip() else None
 
 def parse_rss_mib(path):
     with open(path, "r", encoding="utf-8", errors="ignore") as f:
@@ -188,8 +173,8 @@ summary = {
         "pl_peak_rss_mib": pl_rss,
     },
 }
-if fit is not None:
-    summary["isolated_fit"] = fit
+if step is not None:
+    summary["isolated_step"] = step
 
 with open(out_path, "w", encoding="utf-8") as f:
     json.dump(summary, f, indent=2)
@@ -209,26 +194,27 @@ print(f"---- Stage breakdown (mean ms)      {'cpu':>10} {'pl':>10} ----")
 for key in (
     "simulate_train_ms",
     "train_ms",
-    "sync_to_device_ms",
+    "copy_ms",
     "kernel_ms",
     "sync_from_device_ms",
     "simulate_val_ms",
     "evaluate_ms",
 ):
     print(f"  {key:<22}           : {cpu.get(key, 0.0):10.2f} {pl.get(key, 0.0):10.2f}")
-if fit is not None:
-    print("---- Isolated FitQuadraticKernel (CPU vs. PL) ----")
-    print(f"  Samples x calls       : {fit['samples']} x {fit['calls']}")
-    print(f"  Buffer fill           : cpu={fit['cpu_fill_ms']:10.2f} ms | pl={fit['pl_fill_ms']:10.2f} ms")
+if step is not None:
+    print("---- Isolated TrainStepKernel (CPU vs. PL) ----")
+    print(f"  Paths x steps         : {step['paths']} x {step['steps']}")
     print(
-        f"  Kernel                : cpu={fit['cpu_kernel_ms']:10.2f} ms | pl={fit['pl_kernel_ms']:10.2f} ms"
-        f"  ({fit['kernel_speedup']:.2f}x)"
+        f"  Kernel                : cpu={step['cpu_kernel_ms']:10.2f} ms | pl={step['pl_kernel_ms']:10.2f} ms"
+        f"  ({step['kernel_speedup']:.2f}x, {step['pl_ns_per_path']:.2f} ns/path)"
     )
+    print(f"  PL column copy        : {step['pl_copy_ms']:10.2f} ms (overlaps the kernel)")
     print(
-        f"  Total (fill + kernel) : cpu={fit['cpu_total_ms']:10.2f} ms | pl={fit['pl_total_ms']:10.2f} ms"
-        f"  ({fit['total_speedup']:.2f}x)"
+        f"  Total                 : cpu={step['cpu_total_ms']:10.2f} ms | pl={step['pl_total_ms']:10.2f} ms"
+        f"  ({step['total_speedup']:.2f}x)"
     )
-    print(f"  Max coeff |diff|      : {fit['max_coeff_diff']:.3e}")
+    print(f"  Max coeff |diff|      : {step['max_coeff_diff']:.3e}")
+    print(f"  Max cash flow |diff|  : {step['max_cash_flow_diff']:.3e}")
 print(f"Saved JSON      : {out_path}")
 print("=================================================================\n")
 PY

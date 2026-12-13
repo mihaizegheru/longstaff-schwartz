@@ -13,7 +13,7 @@
 
 #include "common/option.h"
 #include "implementations/fpga/hls/types.h"
-#include "implementations/fpga/xrt_regression.h"
+#include "implementations/fpga/step_runner.h"
 
 namespace lsm::fpga {
 namespace {
@@ -129,9 +129,13 @@ std::expected<PathMatrix, std::string> SimulatePaths(const OptionParameters& opt
     return paths;
 }
 
+// Backward induction with each step (discount, in-the-money fit, exercise
+// update) run by TrainStepKernel. The host only fills the terminal cash flows,
+// feeds price columns, and keeps the fitted models.
 std::expected<ExercisePolicy, std::string> TrainExercisePolicy(const OptionParameters& option,
                                                                const PathMatrix& paths,
-                                                               FpgaQuadraticFitter& fitter) {
+                                                               const HostConfig& host_config,
+                                                               KernelTimingsMs& kernel_timings) {
     ExercisePolicy policy;
     policy.option = option;
     policy.time_steps = paths.time_steps;
@@ -143,70 +147,35 @@ std::expected<ExercisePolicy, std::string> TrainExercisePolicy(const OptionParam
 
     const double dt = option.maturity / static_cast<double>(paths.time_steps);
     const double discount = std::exp(-option.interest_rate * dt);
+    auto runner = TrainStepRunner::Create(
+        host_config, paths.path_count,
+        {.discount = discount, .strike = option.strike, .is_put = option.type == OptionType::kPut});
 
-    std::vector<double> cash_flows(paths.path_count);
-    std::ranges::transform(paths.PricesAt(paths.time_steps), cash_flows.begin(),
-                           [&](double price) { return Payoff(option, price); });
+    if (!runner) {
+        return std::unexpected(runner.error());
+    }
 
-    // In-the-money samples go straight into the kernel input buffers (CMA in
-    // --mmio), so there is no separate host-to-device copy per time step.
-    const auto stock_prices = fitter.stock_prices_buffer();
-    const auto targets = fitter.targets_buffer();
+    std::ranges::transform(paths.PricesAt(paths.time_steps), runner->cash_flows().begin(),
+                           [&](double price) { return static_cast<Real>(Payoff(option, price)); });
 
     for (std::size_t step = paths.time_steps - 1; step > 0; --step) {
-        std::size_t sample_count = 0;
-        const auto prices = paths.PricesAt(step);
-
-        for (std::size_t path = 0; path < paths.path_count; ++path) {
-            cash_flows[path] *= discount;
-
-            if (!std::isfinite(cash_flows[path])) {
-                return std::unexpected("discounted training cash flow overflowed");
-            }
-
-            if (Payoff(option, prices[path]) > 0.0) {
-                stock_prices[sample_count] = static_cast<Real>(prices[path]);
-                targets[sample_count] = static_cast<Real>(cash_flows[path]);
-                ++sample_count;
-            }
-        }
-
-        if (sample_count == 0) {
-            continue;
-        }
-
-        // FPGA offload: replaces implementations/serial/regression.cc::FitQuadratic.
-        auto model = fitter.FitBuffered(sample_count);
+        const auto next = step > 1 ? paths.PricesAt(step - 1) : std::span<const double>();
+        auto model = runner->Step(paths.PricesAt(step), next);
 
         if (!model) {
             return std::unexpected(model.error());
         }
 
-        policy.continuation_models[step] = *model;
-
-        for (std::size_t path = 0; path < paths.path_count; ++path) {
-            const double exercise = Payoff(option, prices[path]);
-
-            if (exercise == 0.0) {
-                continue;
-            }
-
-            const double continuation = Predict(*model, prices[path]);
-
-            if (!std::isfinite(continuation)) {
-                return std::unexpected("fitted continuation value overflowed");
-            }
-
-            if (exercise >= std::max(0.0, continuation)) {
-                cash_flows[path] = exercise;
-            }
+        if (model->valid != 0) {
+            policy.continuation_models[step] = *model;
         }
     }
 
+    kernel_timings = runner->timings();
     RunningMoments continuation;
 
-    for (const double cash_flow : cash_flows) {
-        continuation.Add(cash_flow * discount);
+    for (const Real cash_flow : runner->cash_flows()) {
+        continuation.Add(static_cast<double>(cash_flow) * discount);
     }
 
     if (!std::isfinite(continuation.mean())) {
@@ -335,18 +304,13 @@ std::expected<PricingResult, std::string> PriceAmericanOption(const OptionParame
             return std::unexpected(paths.error());
         }
 
-        auto fitter = FpgaQuadraticFitter::Create(host_config, sim_config.training_paths);
-
-        if (!fitter) {
-            return std::unexpected(fitter.error());
-        }
-
-        auto trained = TrainExercisePolicy(option, *paths, *fitter);
+        KernelTimingsMs kernel_timings;
+        auto trained = TrainExercisePolicy(option, *paths, host_config, kernel_timings);
         const auto t_train1 = Clock::now();
         timings.train_ms = ElapsedMs(t_sim1, t_train1);
-        timings.sync_to_device_ms = fitter->timings().sync_to_device_ms;
-        timings.kernel_ms = fitter->timings().kernel_ms;
-        timings.sync_from_device_ms = fitter->timings().sync_from_device_ms;
+        timings.copy_ms = kernel_timings.copy_ms;
+        timings.kernel_ms = kernel_timings.kernel_ms;
+        timings.sync_from_device_ms = kernel_timings.sync_from_device_ms;
         return trained;
     }();
 

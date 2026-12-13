@@ -12,7 +12,7 @@
 
 #include "common/option.h"
 #include "implementations/fpga/longstaff_schwartz.h"
-#include "implementations/fpga/xrt_regression.h"
+#include "implementations/fpga/step_runner.h"
 
 namespace {
 
@@ -27,8 +27,7 @@ struct CommandLineOptions {
 };
 
 constexpr std::string_view kUsage =
-    "Usage: fpga [--xclbin PATH | --mmio [--mmio-addr HEX] | --emulate]\n"
-    "            [--kernel NAME] [--device N]\n"
+    "Usage: fpga (--mmio [--mmio-addr HEX] | --emulate)\n"
     "            [--option put|call] [--spot X] [--strike X]\n"
     "            [--rate X] [--dividend X] [--volatility X] [--maturity X]\n"
     "            [--training-paths N] [--pricing-paths N] [--steps N]\n"
@@ -36,7 +35,7 @@ constexpr std::string_view kUsage =
     "Defaults: put, spot=36, strike=40, rate=0.06, dividend=0,\n"
     "          volatility=0.2, maturity=1, training/pricing paths=50000,\n"
     "          steps=50, seed=42, iterations=1, warmup=0,\n"
-    "          kernel=FitQuadraticKernel, device=0, mmio-addr=0xA0000000.\n";
+    "          mmio-addr=0xA0000000.\n";
 
 template <typename T>
 std::expected<T, std::string> ParseUnsigned(std::string_view flag, std::string_view text) {
@@ -90,9 +89,7 @@ std::expected<CommandLineOptions, std::string> ParseCommandLine(
 
         const std::string_view val = args[++i];
 
-        if (flag == "--xclbin") {
-            parsed.host.xclbin_path = std::string(val);
-        } else if (flag == "--mmio-addr") {
+        if (flag == "--mmio-addr") {
             std::string copy(val);
             char* end = nullptr;
             const unsigned long long addr = std::strtoull(copy.c_str(), &end, 0);
@@ -102,16 +99,6 @@ std::expected<CommandLineOptions, std::string> ParseCommandLine(
             }
 
             parsed.host.mmio_base_addr = static_cast<std::uint64_t>(addr);
-        } else if (flag == "--kernel") {
-            parsed.host.kernel_name = std::string(val);
-        } else if (flag == "--device") {
-            auto v = ParseUnsigned<unsigned int>(flag, val);
-
-            if (!v) {
-                return std::unexpected(v.error());
-            }
-
-            parsed.host.device_index = *v;
         } else if (flag == "--option") {
             if (val == "put") {
                 parsed.option.type = lsm::OptionType::kPut;
@@ -240,6 +227,11 @@ int main(int argc, char* argv[]) {
         return EXIT_SUCCESS;
     }
 
+    if (options->host.use_mmio == options->host.emulate_on_cpu) {
+        std::cerr << "fpga: pass exactly one of --mmio or --emulate\n" << kUsage;
+        return EXIT_FAILURE;
+    }
+
     for (std::size_t i = 0; i < options->warmup; ++i) {
         if (auto result =
                 lsm::fpga::PriceAmericanOption(options->option, options->simulation, options->host);
@@ -265,7 +257,7 @@ int main(int argc, char* argv[]) {
         samples.push_back(result->timings.total_ms);
         mean_timings.simulate_train_ms += result->timings.simulate_train_ms;
         mean_timings.train_ms += result->timings.train_ms;
-        mean_timings.sync_to_device_ms += result->timings.sync_to_device_ms;
+        mean_timings.copy_ms += result->timings.copy_ms;
         mean_timings.kernel_ms += result->timings.kernel_ms;
         mean_timings.sync_from_device_ms += result->timings.sync_from_device_ms;
         mean_timings.simulate_val_ms += result->timings.simulate_val_ms;
@@ -277,8 +269,7 @@ int main(int argc, char* argv[]) {
     const auto& option = options->option;
     const auto& simulation = options->simulation;
 
-    const char* mode_str =
-        options->host.emulate_on_cpu ? "cpu_emulation" : (options->host.use_mmio ? "mmio" : "xrt");
+    const char* mode_str = options->host.emulate_on_cpu ? "cpu_emulation" : "mmio";
 
     std::cout << std::setprecision(17) << "{\"backend\":\"fpga\",\"mode\":\"" << mode_str
               << "\",\"option\":\"" << (option.type == lsm::OptionType::kPut ? "put" : "call")
@@ -297,7 +288,7 @@ int main(int argc, char* argv[]) {
               << ",\"mean_ms\":" << std::accumulate(samples.begin(), samples.end(), 0.0) * inv_n
               << ",\"simulate_train_ms\":" << mean_timings.simulate_train_ms * inv_n
               << ",\"train_ms\":" << mean_timings.train_ms * inv_n
-              << ",\"sync_to_device_ms\":" << mean_timings.sync_to_device_ms * inv_n
+              << ",\"copy_ms\":" << mean_timings.copy_ms * inv_n
               << ",\"kernel_ms\":" << mean_timings.kernel_ms * inv_n
               << ",\"sync_from_device_ms\":" << mean_timings.sync_from_device_ms * inv_n
               << ",\"simulate_val_ms\":" << mean_timings.simulate_val_ms * inv_n

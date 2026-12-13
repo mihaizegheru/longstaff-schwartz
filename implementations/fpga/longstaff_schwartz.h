@@ -7,7 +7,7 @@
 #include <string>
 
 #include "common/option.h"
-#include "implementations/fpga/xrt_regression.h"
+#include "implementations/fpga/step_runner.h"
 
 namespace lsm::fpga {
 
@@ -21,7 +21,7 @@ struct SimulationConfig {
 struct StageTimingsMs {
     double simulate_train_ms = 0.0;
     double train_ms = 0.0;
-    double sync_to_device_ms = 0.0;
+    double copy_ms = 0.0;
     double kernel_ms = 0.0;
     double sync_from_device_ms = 0.0;
     double simulate_val_ms = 0.0;
@@ -38,7 +38,7 @@ struct PricingResult {
 };
 
 // Mirrors implementations/serial/longstaff_schwartz.h::PriceAmericanOption,
-// offloading FitQuadratic in TrainExercisePolicy to FitQuadraticKernel on PL.
+// running each backward-induction training step in TrainStepKernel.
 [[nodiscard]] std::expected<PricingResult, std::string> PriceAmericanOption(
     const OptionParameters& option, const SimulationConfig& sim_config,
     const HostConfig& host_config);

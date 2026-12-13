@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Runs Vitis HLS (csim, csynth, cosim, export, vivado_ip) and optional full
-    Windows Vivado bitstream generation (-Mode bitstream) for FitQuadraticKernel
+    Windows Vivado bitstream generation (-Mode bitstream) for TrainStepKernel
     targeting the Kria KR260 (xck26-sfvc784-2LV-c).
 
 .EXAMPLE
@@ -147,7 +147,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Vitis HLS failed with exit code $LASTEXITCODE"
 }
 
-$RptPath = Join-Path $BuildDir "p\s\syn\report\FitQuadraticKernel_csynth.rpt"
+$RptPath = Join-Path $BuildDir "p\s\syn\report\TrainStepKernel_csynth.rpt"
 if (Test-Path $RptPath) {
     Write-Host ""
     Write-Host "================ Synthesis Summary ($RptPath) ================" -ForegroundColor Green
@@ -163,6 +163,14 @@ if (Test-Path $RptPath) {
             Write-Host $line
         }
     }
+}
+
+# AXI4-Lite register offsets; these must match the kCtrl* constants in step_runner.cc.
+$AxiLitePath = Join-Path $BuildDir "p\s\syn\verilog\TrainStepKernel_control_s_axi.v"
+if (Test-Path $AxiLitePath) {
+    Write-Host ""
+    Write-Host "================ AXI4-Lite registers (check against step_runner.cc) ================" -ForegroundColor Green
+    Get-Content $AxiLitePath | Where-Object { $_ -match "^// 0x[0-9a-fA-F]+ : Data signal of" } | ForEach-Object { Write-Host $_ }
 }
 
 if ($Mode -eq "bitstream") {

@@ -1,11 +1,12 @@
-#include <array>
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <random>
 #include <vector>
 
 #include "common/option.h"
 #include "gtest/gtest.h"
-#include "implementations/fpga/hls/fit_quadratic_kernel.h"
+#include "implementations/fpga/hls/train_step_kernel.h"
 #include "implementations/fpga/hls/types.h"
 #include "implementations/fpga/longstaff_schwartz.h"
 #include "implementations/serial/longstaff_schwartz.h"
@@ -14,7 +15,19 @@
 namespace lsm::fpga {
 namespace {
 
-TEST(FpgaKernelTest, MatchesSerialFitQuadraticAcrossEdgeCases) {
+QuadraticModelData RunStep(const std::vector<double>& prices, const std::vector<double>& cash_in,
+                           double discount, double strike, bool is_put,
+                           std::vector<Real>& cash_out) {
+    std::vector<Real> p(prices.begin(), prices.end());
+    std::vector<Real> c(cash_in.begin(), cash_in.end());
+    cash_out.assign(prices.size(), static_cast<Real>(-1.0));
+    QuadraticModelData model = {};
+    TrainStepKernel(p.data(), c.data(), cash_out.data(), &model, discount, strike, is_put ? 1u : 0u,
+                    static_cast<std::uint32_t>(prices.size()));
+    return model;
+}
+
+TEST(FpgaKernelTest, FitMatchesSerialFitQuadraticAcrossEdgeCases) {
     struct Case {
         std::vector<double> x;
         std::vector<double> y;
@@ -34,13 +47,13 @@ TEST(FpgaKernelTest, MatchesSerialFitQuadraticAcrossEdgeCases) {
 
         ASSERT_TRUE(ref) << ref.error();
 
-        std::vector<Real> x_hw(tc.x.begin(), tc.x.end());
-        std::vector<Real> y_hw(tc.y.begin(), tc.y.end());
-        QuadraticModelData hw = {};
-
-        FitQuadraticKernel(x_hw.data(), y_hw.data(), &hw, static_cast<std::uint32_t>(x_hw.size()));
+        // A put with a huge strike puts every path in the money; discount 1
+        // makes the targets the cash flows themselves.
+        std::vector<Real> cash_out;
+        const auto hw = RunStep(tc.x, tc.y, 1.0, 1e15, true, cash_out);
 
         ASSERT_EQ(hw.valid, 1);
+        EXPECT_EQ(hw.sample_count, tc.x.size());
         EXPECT_EQ(hw.degree, tc.expected_degree);
         EXPECT_EQ(hw.degree, ref->degree);
         EXPECT_NEAR(hw.center, ref->center, 1e-11);
@@ -49,6 +62,70 @@ TEST(FpgaKernelTest, MatchesSerialFitQuadraticAcrossEdgeCases) {
         EXPECT_NEAR(hw.c1, ref->coefficients[1], 1e-9);
         EXPECT_NEAR(hw.c2, ref->coefficients[2], 1e-9);
     }
+}
+
+TEST(FpgaKernelTest, StepMatchesSerialBackwardInductionStep) {
+    std::mt19937_64 rng(7);
+    std::lognormal_distribution<double> spot_dist(std::log(36.0), 0.25);
+    std::uniform_real_distribution<double> cash_dist(0.0, 20.0);
+    const std::size_t count = 5003;
+    std::vector<double> prices(count);
+    std::vector<double> cash(count);
+
+    for (std::size_t i = 0; i < count; ++i) {
+        prices[i] = spot_dist(rng);
+        cash[i] = i % 3 == 0 ? 0.0 : cash_dist(rng);
+    }
+
+    const OptionParameters option{.type = OptionType::kPut, .strike = 40.0};
+    const double discount = std::exp(-0.06 * 0.04);
+
+    std::vector<double> expected(count);
+    std::vector<double> itm_x;
+    std::vector<double> itm_y;
+
+    for (std::size_t i = 0; i < count; ++i) {
+        expected[i] = cash[i] * discount;
+
+        if (Payoff(option, prices[i]) > 0.0) {
+            itm_x.push_back(prices[i]);
+            itm_y.push_back(expected[i]);
+        }
+    }
+
+    const auto ref = serial::internal::FitQuadratic(itm_x, itm_y);
+
+    ASSERT_TRUE(ref) << ref.error();
+
+    for (std::size_t i = 0; i < count; ++i) {
+        const double exercise = Payoff(option, prices[i]);
+
+        if (exercise > 0.0 && exercise >= std::max(0.0, ref->Predict(prices[i]))) {
+            expected[i] = exercise;
+        }
+    }
+
+    std::vector<Real> cash_out;
+    const auto hw = RunStep(prices, cash, discount, option.strike, true, cash_out);
+
+    ASSERT_EQ(hw.valid, 1);
+    EXPECT_EQ(hw.status, 0u);
+    EXPECT_EQ(hw.sample_count, itm_x.size());
+    EXPECT_EQ(hw.degree, ref->degree);
+
+    for (std::size_t i = 0; i < count; ++i) {
+        ASSERT_EQ(static_cast<double>(cash_out[i]), expected[i]) << "path " << i;
+    }
+}
+
+TEST(FpgaKernelTest, StepWithoutInTheMoneyPathsOnlyDiscounts) {
+    std::vector<Real> cash_out;
+    const auto hw = RunStep({50.0, 60.0}, {1.0, 2.0}, 0.5, 40.0, true, cash_out);
+
+    EXPECT_EQ(hw.valid, 0);
+    EXPECT_EQ(hw.sample_count, 0u);
+    EXPECT_EQ(cash_out[0], 0.5);
+    EXPECT_EQ(cash_out[1], 1.0);
 }
 
 TEST(FpgaKernelTest, EndToEndPricingMatchesSerialOnPutAndDividendCall) {

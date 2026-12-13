@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Native ARM64 build helper for the Kria KR260 (Ubuntu 24.04, g++ 13.3.0, XRT 2.18.0).
+# Native ARM64 build helper for the Kria KR260 (Ubuntu 24.04, g++ 13.3.0).
 # Compiles:
-#   1. lsm_serial  - serial baseline for on-board timing comparisons
-#   2. lsm_fpga    - PS/XRT host binary (links XRT 2.18.0 when /usr/include/xrt exists)
-#   3. lsm_fpga_tb - standalone HLS kernel verification testbench
+#   1. lsm_serial      - serial baseline for on-board timing comparisons
+#   2. lsm_fpga        - host binary (--mmio on the PL, --emulate on the CPU)
+#   3. lsm_fpga_tb     - TrainStepKernel verification testbench
+#   4. lsm_step_bench  - isolated TrainStepKernel benchmark (CPU vs. PL)
+# and builds and loads the /dev/lsm_cma kernel module.
 #
 # Usage:
 #   ./build_host.sh [repo-dir]
@@ -32,39 +34,30 @@ ${CXX} ${CXXFLAGS} \
     "${REPO_DIR}/implementations/serial/main.cc" \
     -o "${OUT_DIR}/lsm_serial"
 
-XRT_FLAGS=()
-XRT_LIBS=()
-if [[ -d "/usr/include/xrt" ]]; then
-    echo "[KR260] XRT headers detected at /usr/include/xrt; enabling XRT host backend"
-    XRT_FLAGS+=(-DLSM_FPGA_ENABLE_XRT -I/usr/include/xrt)
-    XRT_LIBS+=(-lxrt_coreutil -pthread)
-else
-    echo "[KR260] /usr/include/xrt not found; building lsm_fpga in CPU-emulation-only mode"
-fi
+KERNEL_FLAGS=(-Wno-unknown-pragmas -Wno-unused-label)
 
-echo "[KR260] Building FPGA PS/XRT host binary -> ${OUT_DIR}/lsm_fpga"
-${CXX} ${CXXFLAGS} -Wno-unknown-pragmas -Wno-unused-label "${XRT_FLAGS[@]}" \
+echo "[KR260] Building FPGA host binary -> ${OUT_DIR}/lsm_fpga"
+${CXX} ${CXXFLAGS} "${KERNEL_FLAGS[@]}" \
     "${REPO_DIR}/common/option.cc" \
-    "${REPO_DIR}/implementations/fpga/hls/fit_quadratic_kernel.cc" \
-    "${REPO_DIR}/implementations/fpga/xrt_regression.cc" \
+    "${REPO_DIR}/implementations/fpga/hls/train_step_kernel.cc" \
+    "${REPO_DIR}/implementations/fpga/step_runner.cc" \
     "${REPO_DIR}/implementations/fpga/longstaff_schwartz.cc" \
     "${REPO_DIR}/implementations/fpga/main.cc" \
-    -o "${OUT_DIR}/lsm_fpga" \
-    "${XRT_LIBS[@]}"
+    -o "${OUT_DIR}/lsm_fpga"
 
-echo "[KR260] Building HLS kernel functional testbench -> ${OUT_DIR}/lsm_fpga_tb"
-${CXX} -std=c++17 -O3 -DNDEBUG -Wno-unknown-pragmas -Wno-unused-label -I"${REPO_DIR}" \
-    "${REPO_DIR}/implementations/fpga/hls/fit_quadratic_kernel.cc" \
-    "${REPO_DIR}/implementations/fpga/hls/fit_quadratic_tb.cc" \
+echo "[KR260] Building TrainStepKernel testbench -> ${OUT_DIR}/lsm_fpga_tb"
+${CXX} -std=c++17 -O3 -DNDEBUG "${KERNEL_FLAGS[@]}" -I"${REPO_DIR}" \
+    "${REPO_DIR}/implementations/fpga/hls/train_step_kernel.cc" \
+    "${REPO_DIR}/implementations/fpga/hls/train_step_tb.cc" \
     -o "${OUT_DIR}/lsm_fpga_tb"
 
-echo "[KR260] Building isolated kernel benchmark (CPU vs. PL) -> ${OUT_DIR}/lsm_fit_bench"
-${CXX} ${CXXFLAGS} -Wno-unknown-pragmas -Wno-unused-label "${XRT_FLAGS[@]}" \
-    "${REPO_DIR}/implementations/fpga/hls/fit_quadratic_kernel.cc" \
-    "${REPO_DIR}/implementations/fpga/xrt_regression.cc" \
-    "${REPO_DIR}/implementations/fpga/scripts/kr260/fit_bench.cc" \
-    -o "${OUT_DIR}/lsm_fit_bench" \
-    "${XRT_LIBS[@]}"
+echo "[KR260] Building isolated step benchmark (CPU vs. PL) -> ${OUT_DIR}/lsm_step_bench"
+${CXX} ${CXXFLAGS} "${KERNEL_FLAGS[@]}" \
+    "${REPO_DIR}/implementations/fpga/hls/train_step_kernel.cc" \
+    "${REPO_DIR}/implementations/fpga/step_runner.cc" \
+    "${REPO_DIR}/implementations/fpga/scripts/kr260/step_bench.cc" \
+    -o "${OUT_DIR}/lsm_step_bench"
+rm -f "${OUT_DIR}/lsm_fit_bench"
 
 CMA_DIR="${REPO_DIR}/implementations/fpga/scripts/kr260/lsm_cma"
 if [[ -d "${CMA_DIR}" && -d "/lib/modules/$(uname -r)/build" ]]; then
@@ -79,7 +72,7 @@ else
     echo "       Install headers with: sudo apt-get install -y linux-headers-$(uname -r)"
 fi
 
-echo "[KR260] Running kernel verification on ARM64..."
+echo "[KR260] Running TrainStepKernel verification on ARM64..."
 "${OUT_DIR}/lsm_fpga_tb"
 
 echo "[KR260] Done. Example commands (1M paths x 150 steps, ~1.18 GiB RSS):"

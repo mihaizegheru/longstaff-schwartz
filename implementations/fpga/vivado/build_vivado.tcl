@@ -1,4 +1,4 @@
-# Automated Vivado batch script to integrate FitQuadraticKernel with the
+# Automated Vivado batch script to integrate TrainStepKernel with the
 # Zynq UltraScale+ MPSoC on Kria KR260 (xck26-sfvc784-2LV-c) and generate
 # lsm-fpga.bit + lsm-fpga.bin (ready for 32-bit byte-swap to lsm-fpga.bit.bin).
 #
@@ -85,27 +85,28 @@ create_bd_port -dir O -from 0 -to 0 fan_en_b
 connect_bd_net [get_bd_pins ps/emio_ttc0_wave_o] [get_bd_pins fan_slice/Din]
 connect_bd_net [get_bd_pins fan_slice/Dout] [get_bd_ports fan_en_b]
 
-# Instantiate FitQuadraticKernel HLS IP (short cell name 'fq' keeps generated IP paths short).
-create_bd_cell -type ip -vlnv xilinx.com:hls:FitQuadraticKernel:1.0 fq
+# Instantiate TrainStepKernel HLS IP (short cell name 'ts' keeps generated IP paths short).
+create_bd_cell -type ip -vlnv xilinx.com:hls:TrainStepKernel:1.0 ts
 
-# Wire AXI4-Lite control interface (PS -> FitQuadraticKernel).
+# Wire AXI4-Lite control interface (PS -> TrainStepKernel).
 apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {Auto} \
     Clk_slave {Auto} \
     Clk_xbar {Auto} \
     Master {/ps/M_AXI_HPM0_FPD} \
-    Slave {/fq/s_axi_control} \
+    Slave {/ts/s_axi_control} \
     ddr_seg {Auto} \
     intc_ip {New AXI SmartConnect} \
     master_apm {0} \
-} [get_bd_intf_pins fq/s_axi_control]
+} [get_bd_intf_pins ts/s_axi_control]
 
-# Wire 3 separate AXI4-Master DMA ports to ZynqMP HP0, HP1, HP2 (shared 4 GB LPDDR4).
+# Wire the 3 AXI4-Master ports to ZynqMP HP0 (prices), HP1 (cash_in) and HP2
+# (cash_out writes plus the 64-byte model) on the shared 4 GB LPDDR4.
 apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {Auto} \
     Clk_slave {Auto} \
     Clk_xbar {Auto} \
-    Master {/fq/m_axi_gmem_x} \
+    Master {/ts/m_axi_gmem_x} \
     Slave {/ps/S_AXI_HP0_FPD} \
     ddr_seg {Auto} \
     intc_ip {New AXI SmartConnect} \
@@ -116,7 +117,7 @@ apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {Auto} \
     Clk_slave {Auto} \
     Clk_xbar {Auto} \
-    Master {/fq/m_axi_gmem_y} \
+    Master {/ts/m_axi_gmem_y} \
     Slave {/ps/S_AXI_HP1_FPD} \
     ddr_seg {Auto} \
     intc_ip {New AXI SmartConnect} \
@@ -127,7 +128,7 @@ apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {Auto} \
     Clk_slave {Auto} \
     Clk_xbar {Auto} \
-    Master {/fq/m_axi_gmem_out} \
+    Master {/ts/m_axi_gmem_out} \
     Slave {/ps/S_AXI_HP2_FPD} \
     ddr_seg {Auto} \
     intc_ip {New AXI SmartConnect} \
@@ -136,7 +137,7 @@ apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
 
 # Pin s_axi_control base address to 0xA0000000 for deterministic host MMIO.
 assign_bd_address
-set ctrl_seg [get_bd_addr_segs -of_objects [get_bd_addr_spaces ps/Data] -filter {NAME =~ *fq*}]
+set ctrl_seg [get_bd_addr_segs -of_objects [get_bd_addr_spaces ps/Data] -filter {NAME =~ *ts*}]
 if {$ctrl_seg ne ""} {
     set_property offset 0xA0000000 $ctrl_seg
     set_property range 64K $ctrl_seg
