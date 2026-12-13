@@ -9,10 +9,31 @@
 set -euo pipefail
 
 APP_NAME="${1:-lsm-fpga}"
-STAGE_DIR="${2:-$HOME/lsm-fpga-deploy/firmware}"
+# Under sudo, $HOME is /root; use the invoking user's home for the staging dir.
+USER_HOME="${HOME}"
+if [[ -n "${SUDO_USER:-}" ]]; then
+    USER_HOME="$(getent passwd "${SUDO_USER}" | cut -d: -f6)"
+fi
+STAGE_DIR="${2:-${USER_HOME}/lsm-fpga-deploy/firmware}"
 DEST_DIR="/lib/firmware/xilinx/${APP_NAME}"
 
+reload_app() {
+    echo "[KR260] Unloading currently active overlay (if any)..."
+    sudo xmutil unloadapp || true
+
+    echo "[KR260] Loading '${APP_NAME}'..."
+    sudo xmutil loadapp "${APP_NAME}"
+
+    echo "[KR260] Active overlays:"
+    sudo xmutil listapps
+}
+
 if [[ ! -d "${STAGE_DIR}" ]]; then
+    if [[ -d "${DEST_DIR}" ]]; then
+        echo "[KR260] No staging dir at ${STAGE_DIR}; reloading installed ${DEST_DIR}"
+        reload_app
+        exit 0
+    fi
     echo "[ERR] Staging directory does not exist: ${STAGE_DIR}" >&2
     exit 1
 fi
@@ -41,14 +62,7 @@ fi
 
 sudo cp -v "${FILES[@]}" "${DEST_DIR}/"
 
-echo "[KR260] Unloading currently active overlay (if any)..."
-sudo xmutil unloadapp || true
-
-echo "[KR260] Loading '${APP_NAME}'..."
-sudo xmutil loadapp "${APP_NAME}"
-
-echo "[KR260] Active overlays:"
-sudo xmutil listapps
+reload_app
 
 echo "[KR260] XRT device status:"
 xrt-smi examine || true
