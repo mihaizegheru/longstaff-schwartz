@@ -99,7 +99,7 @@ USE_SUDO_PL=0
 if [[ -n "${XCLBIN}" ]]; then
     PL_MODE_ARGS=(--xclbin "${XCLBIN}")
 elif [[ -e "/dev/lsm_cma" ]] &&
-     sudo xmutil listapps 2>/dev/null | awk '$1=="lsm-fpga" && $NF != "-1" {found=1} END {exit !found}'; then
+     sudo xmutil listapps 2>/dev/null | awk '$NF=="lsm-fpga" && $(NF-1) != "-1" {found=1} END {exit !found}'; then
     PL_MODE_ARGS=(--mmio)
     USE_SUDO_PL=1
 else
